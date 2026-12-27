@@ -1,0 +1,6 @@
+# The Vercel CLI uploads .env files even though git ignores them.
+.env*
+*.tsbuildinfo
+/shopify-products.csv
+/docs
+/tests
