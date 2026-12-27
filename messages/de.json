@@ -1,0 +1,33 @@
+{
+  "site": {
+    "title": "Atelier: Gestalten Sie Ihren Verlobungsring",
+    "description": "Wählen Sie Metall, Fassung und Diamant und sehen Sie sofort, wie sich Ring und Preis verändern."
+  },
+  "home": {
+    "heading": "Gestalten Sie Ihren Verlobungsring",
+    "startingDesign": "{metal}, {style}, {carat} ct {shape}",
+    "price": "Preis: {price}"
+  },
+  "metal": {
+    "yellow-gold": "Gelbgold",
+    "white-gold": "Weißgold",
+    "rose-gold": "Roségold",
+    "platinum": "Platin"
+  },
+  "style": {
+    "solitaire": "Solitär",
+    "pave": "Pavé",
+    "three-stone": "Drei Steine"
+  },
+  "shape": {
+    "round": "Rund",
+    "oval": "Oval",
+    "emerald": "Smaragdschliff",
+    "pear": "Tropfen",
+    "cushion": "Kissen"
+  },
+  "origin": {
+    "natural": "Natürlich",
+    "lab-grown": "Laborgezüchtet"
+  }
+}

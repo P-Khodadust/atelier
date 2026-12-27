@@ -1,0 +1,33 @@
+{
+  "site": {
+    "title": "Atelier: design your engagement ring",
+    "description": "Choose the metal, setting and diamond, and see your ring and its price change as you go."
+  },
+  "home": {
+    "heading": "Design your engagement ring",
+    "startingDesign": "{metal}, {style}, {carat} ct {shape}",
+    "price": "Price: {price}"
+  },
+  "metal": {
+    "yellow-gold": "Yellow gold",
+    "white-gold": "White gold",
+    "rose-gold": "Rose gold",
+    "platinum": "Platinum"
+  },
+  "style": {
+    "solitaire": "Solitaire",
+    "pave": "Pavé",
+    "three-stone": "Three-stone"
+  },
+  "shape": {
+    "round": "Round",
+    "oval": "Oval",
+    "emerald": "Emerald",
+    "pear": "Pear",
+    "cushion": "Cushion"
+  },
+  "origin": {
+    "natural": "Natural",
+    "lab-grown": "Lab-grown"
+  }
+}
