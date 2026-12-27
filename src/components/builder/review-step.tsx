@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { usRingSize } from "@/lib/design";
 import { priceDesign } from "@/lib/pricing";
 import { type Step, useDesignStore } from "@/store/design-store";
+import { AppointmentSheet } from "./appointment-sheet";
 import { DesignActions } from "./design-actions";
 import { useTexts } from "./use-texts";
 
@@ -68,6 +69,10 @@ export function ReviewStep() {
           </dl>
         </section>
       ))}
+      <section className="flex items-center justify-between gap-4 border-t border-line py-3">
+        <h2 className="font-semibold">{t("appointment.invite")}</h2>
+        <AppointmentSheet />
+      </section>
       <div className="border-t border-line pt-6">
         <DesignActions />
       </div>

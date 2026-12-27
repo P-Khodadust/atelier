@@ -1,12 +1,10 @@
 "use server";
 
-import { hasLocale } from "next-intl";
-import { getFormatter, getTranslations } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { CURRENCIES } from "@/config/options";
-import { routing } from "@/i18n/routing";
-import { type Design, designSchema, usRingSize } from "@/lib/design";
+import { describeDesign, localeSchema } from "@/lib/describe-design";
+import { designSchema } from "@/lib/design";
 import { type CartBackend, type CartResult, EMPTY_CART, type StoredCart } from "./cart";
 import { demoCart } from "./demo-cart";
 import { shopifyCart } from "./shopify-cart";
@@ -14,9 +12,6 @@ import { shopifyCart } from "./shopify-cart";
 const TWO_WEEKS = 60 * 60 * 24 * 14;
 
 const currencySchema = z.enum(CURRENCIES);
-const localeSchema = z.custom<(typeof routing.locales)[number]>((value) =>
-  hasLocale(routing.locales, value),
-);
 
 async function connect(): Promise<{ backend: CartBackend; cookie: string }> {
   const { SHOPIFY_STORE_DOMAIN: domain, SHOPIFY_STOREFRONT_PRIVATE_TOKEN: privateToken } =
@@ -52,24 +47,6 @@ async function withCart(
   }
 }
 
-/** Everything the workshop needs, in the customer's language. */
-async function describe(
-  { metal, style, shape, carat, origin, size, engraving }: Design,
-  locale: z.infer<typeof localeSchema>,
-) {
-  const t = await getTranslations({ locale });
-  const format = await getFormatter({ locale });
-  return {
-    [t("option.metal")]: t(`metal.${metal}`),
-    [t("option.style")]: t(`style.${style}`),
-    [t("option.shape")]: t(`shape.${shape}`),
-    [t("option.carat")]: format.number(carat, { minimumFractionDigits: 1 }),
-    [t("option.origin")]: t(`origin.${origin}`),
-    [t("option.size")]: t("fit.size", { eu: size, us: format.number(usRingSize(size)) }),
-    ...(engraving.trim() && { [t("option.engraving")]: engraving.trim() }),
-  };
-}
-
 // These functions can be called by anyone, so each argument is checked again.
 
 export async function loadCart(currency: unknown): Promise<CartResult> {
@@ -85,7 +62,7 @@ export async function addToCart(
 ): Promise<CartResult> {
   return withCart(async (backend, key) => {
     const ring = designSchema.parse(design);
-    const details = await describe(ring, localeSchema.parse(locale));
+    const details = await describeDesign(ring, localeSchema.parse(locale));
     return backend.add(key, ring, currencySchema.parse(currency), details);
   });
 }

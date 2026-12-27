@@ -75,6 +75,33 @@
     "full": "Der Warenkorb ist voll. Entfernen Sie einen Ring, um einen weiteren hinzuzufügen.",
     "failed": "Der Warenkorb antwortet nicht. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
   },
+  "appointment": {
+    "invite": "Persönlich ansehen",
+    "open": "Termin buchen",
+    "title": "Termin in der Boutique buchen",
+    "design": "Die Boutique erhält mit dieser Anfrage Ihr Design:",
+    "name": "Name",
+    "email": "E-Mail",
+    "date": "Wunschtermin",
+    "hint": {
+      "name": "Geben Sie Ihren Namen ein.",
+      "email": "Geben Sie eine vollständige E-Mail-Adresse ein, zum Beispiel name@example.com.",
+      "date": "Wählen Sie ein Datum ab morgen, höchstens sechs Monate im Voraus."
+    },
+    "privacy": "Ihre Angaben gehen per E-Mail an die Boutique und werden nur für diesen Termin verwendet.",
+    "send": "Anfrage senden",
+    "sent": "Anfrage gesendet",
+    "sentNote": "Die Boutique schreibt an {email}, um die Uhrzeit zu bestätigen.",
+    "notSent": "Es wurde nichts gesendet",
+    "demo": "Dies ist eine Demo. In einem verbundenen Shop erhält die Boutique Ihre Anfrage per E-Mail, mit einem Link zu Ihrem Design.",
+    "failed": "Die Anfrage wurde nicht gesendet. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "mail": {
+      "subject": "Terminanfrage: {name}, {date}",
+      "intro": "{name} möchte diesen Ring in der Boutique ansehen.",
+      "design": "Design öffnen:",
+      "reply": "Antworten Sie auf diese E-Mail, um {name} zu schreiben."
+    }
+  },
   "action": {
     "save": "Design speichern",
     "saved": "Gespeichert",
