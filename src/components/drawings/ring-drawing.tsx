@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import { GEM_CUTS } from "@/components/viewer/geometry/gem-cuts";
+import { gemCut } from "@/components/viewer/geometry/gem-cuts";
 import {
   innerRadius,
   outerRadius,
@@ -11,8 +11,8 @@ import {
 import type { Style } from "@/config/options";
 import { DEFAULT_DESIGN } from "@/lib/design";
 
-const { halfWidth, crownHeight, pavilionDepth } = GEM_CUTS.round;
-const seat = seatHeight(GEM_CUTS.round);
+const { halfWidth, crownHeight, pavilionDepth } = gemCut("round");
+const seat = seatHeight(gemCut("round"));
 
 /** A round diamond from the side, held by two claws. It stands on the origin and points up. */
 function StoneProfile() {
@@ -45,7 +45,7 @@ type RingDrawingProps = {
 export function RingDrawing({ style, topOnly = false, className }: RingDrawingProps) {
   const inner = innerRadius(DEFAULT_DESIGN.size);
   const outer = outerRadius(DEFAULT_DESIGN.size, style);
-  const sideAngle = MathUtils.radToDeg(sideStoneAngle(GEM_CUTS.round, outer, 1));
+  const sideAngle = MathUtils.radToDeg(sideStoneAngle(gemCut("round"), outer, 1));
   return (
     <svg
       viewBox={topOnly ? "-10.5 -15.2 21 12" : "-12 -16.5 24 28"}

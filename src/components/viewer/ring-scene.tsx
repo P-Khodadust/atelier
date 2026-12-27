@@ -1,7 +1,7 @@
 "use client";
 
 import { CameraControls } from "@react-three/drei";
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -52,14 +52,25 @@ const FULL_RING_ASPECT = 0.95;
 type TurntableProps = {
   motion: "turn" | "hold" | "face-camera";
   reducedMotion: boolean;
+  onReady: () => void;
   children: ReactNode;
 };
 
-function Turntable({ motion, reducedMotion, children }: TurntableProps) {
+function Turntable({ motion, reducedMotion, onReady, children }: TurntableProps) {
+  const { gl, scene, camera } = useThree();
+  const [prepared, setPrepared] = useState(false);
+  useEffect(() => {
+    // Drawing at once would freeze the page until the graphics card has read all materials.
+    void gl.compileAsync(scene, camera).then(() => setPrepared(true));
+  }, [gl, scene, camera]);
+
+  const frames = useRef(0);
   const group = useRef<Group>(null);
   const opening = useRef(reducedMotion ? 0 : OPENING_SPEED);
   useFrame((_, elapsed) => {
-    if (!group.current) return;
+    if (!group.current || !prepared) return;
+    // By the second frame, the first one is on screen.
+    if (++frames.current === 2) onReady();
     // The first frames take long while the graphics card gets ready.
     const delta = Math.min(elapsed, 0.05);
     group.current.rotation.y += opening.current * delta;
@@ -73,7 +84,11 @@ function Turntable({ motion, reducedMotion, children }: TurntableProps) {
   });
   // The opening turn ends with the ring facing the front.
   return (
-    <group ref={group} rotation-y={reducedMotion ? 0 : -OPENING_SPEED / OPENING_SLOWDOWN}>
+    <group
+      ref={group}
+      visible={prepared}
+      rotation-y={reducedMotion ? 0 : -OPENING_SPEED / OPENING_SLOWDOWN}
+    >
       {children}
     </group>
   );
@@ -115,13 +130,13 @@ function Camera({ view, reducedMotion }: { view: View; reducedMotion: boolean })
   );
 }
 
-type LitRingProps = { design: Design; reducedMotion: boolean; onReady: () => void };
+type LitRingProps = { design: Design; reducedMotion: boolean };
 
 /**
  * Waits for the photographed studio, because polished metal is nothing without its reflections.
  * The photo is "Brown Photostudio 02" from Poly Haven (CC0), scaled down to 512 × 256.
  */
-function LitRing({ onReady, ...props }: LitRingProps) {
+function LitRing(props: LitRingProps) {
   const photo = useLoader(HDRLoader, "/studio.hdr");
   const studio = useMemo(() => {
     const texture = photo.clone();
@@ -131,11 +146,6 @@ function LitRing({ onReady, ...props }: LitRingProps) {
     texture.needsUpdate = true;
     return texture;
   }, [photo]);
-  const frames = useRef(0);
-  useFrame(() => {
-    // By the second frame, the first one is on screen.
-    if (++frames.current === 2) onReady();
-  });
   return (
     <>
       <Ring studio={studio} {...props} />
@@ -203,8 +213,9 @@ export default function RingScene({ view, onReady }: { view: View; onReady: () =
         <Turntable
           motion={view !== "ring" ? "face-camera" : turning ? "turn" : "hold"}
           reducedMotion={reducedMotion}
+          onReady={onReady}
         >
-          <LitRing design={design} reducedMotion={reducedMotion} onReady={onReady} />
+          <LitRing design={design} reducedMotion={reducedMotion} />
           <GroundShadow radius={outerRadius(design.size, design.style)} />
         </Turntable>
         <Camera view={view} reducedMotion={reducedMotion} />

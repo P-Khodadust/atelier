@@ -1,6 +1,6 @@
 import { Plane, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { GEM_CUTS, type Facet } from "@/components/viewer/geometry/gem-cuts";
+import { gemCut, type Facet } from "@/components/viewer/geometry/gem-cuts";
 import { SHAPES } from "@/config/options";
 
 const planeOf = ([a, b, c]: Facet) => new Plane().setFromCoplanarPoints(a, b, c);
@@ -18,11 +18,11 @@ function openArea(facets: Facet[]): number {
 }
 
 it("cuts the round brilliant with its 57 facets", () => {
-  expect(GEM_CUTS.round.facets.filter((facet) => !isGirdle(facet))).toHaveLength(57);
+  expect(gemCut("round").facets.filter((facet) => !isGirdle(facet))).toHaveLength(57);
 });
 
 describe.each(SHAPES)("%s cut", (shape) => {
-  const { facets, prongs, girdle, crownHeight, pavilionDepth, halfWidth } = GEM_CUTS[shape];
+  const { facets, prongs, girdle, crownHeight, pavilionDepth, halfWidth } = gemCut(shape);
   const points = facets.flat();
 
   it("is closed", () => {

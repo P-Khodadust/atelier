@@ -15,7 +15,7 @@ import type { Metal, Shape } from "@/config/options";
 import type { Design } from "@/lib/design";
 import { diamondMaterial } from "./diamond-material";
 import { Engraving } from "./engraving";
-import { facetGeometry, GEM_CUTS } from "./geometry/gem-cuts";
+import { facetGeometry, gemCut } from "./geometry/gem-cuts";
 import {
   BANDS,
   bandGeometry,
@@ -45,7 +45,7 @@ const INSTANT = 1000;
 type PartProps = { surroundings: Surroundings; metal: ShaderMaterial };
 
 function Head({ shape, surroundings, metal }: PartProps & { shape: Shape }) {
-  const cut = GEM_CUTS[shape];
+  const cut = gemCut(shape);
   const claws = useMemo(() => headGeometry(cut), [cut]);
   const stone = useMemo(() => facetGeometry(cut.facets), [cut]);
   const diamond = useMemo(
@@ -63,9 +63,9 @@ function Head({ shape, surroundings, metal }: PartProps & { shape: Shape }) {
 function Pave({ radius, surroundings, metal }: PartProps & { radius: number }) {
   const stones = useRef<InstancedMesh>(null);
   const beads = useRef<InstancedMesh>(null);
-  const stone = useMemo(() => facetGeometry(GEM_CUTS.round.facets), []);
+  const stone = useMemo(() => facetGeometry(gemCut("round").facets), []);
   const sparkle = useMemo(
-    () => diamondMaterial(GEM_CUTS.round, surroundings, { bounces: 3, paths: 1, claws: false }),
+    () => diamondMaterial(gemCut("round"), surroundings, { bounces: 3, paths: 1, claws: false }),
     [surroundings],
   );
   const bead = useMemo(() => beadGeometry(), []);
@@ -75,7 +75,7 @@ function Pave({ radius, surroundings, metal }: PartProps & { radius: number }) {
   useLayoutEffect(() => {
     if (!stones.current || !beads.current) return;
     const marker = new Object3D();
-    const stoneScale = layout.stone / 2 / GEM_CUTS.round.halfWidth;
+    const stoneScale = layout.stone / 2 / gemCut("round").halfWidth;
     const place = (mesh: InstancedMesh, index: number, angle: number, height: number, z: number) => {
       marker.position.set(Math.sin(angle) * height, Math.cos(angle) * height, z);
       marker.rotation.z = -angle;
@@ -124,7 +124,7 @@ export function Ring({ design, studio, reducedMotion }: RingProps) {
 
   const inner = innerRadius(size);
   const radius = outerRadius(size, style);
-  const cut = GEM_CUTS[shape];
+  const cut = gemCut(shape);
   const coloured = useRef(false);
 
   // A new kind of stone grows into its place.

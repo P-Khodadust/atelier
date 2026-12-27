@@ -5,7 +5,6 @@ import { Builder } from "@/components/builder/builder";
 import { CutDrawing } from "@/components/drawings/cut-drawing";
 import { RingDrawing } from "@/components/drawings/ring-drawing";
 import { routing } from "@/i18n/routing";
-import { DEFAULT_DESIGN } from "@/lib/design";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -15,7 +14,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <Builder
       drawings={{
-        ring: <RingDrawing style={DEFAULT_DESIGN.style} className="h-3/5 text-control" />,
+        rings: {
+          solitaire: <RingDrawing style="solitaire" />,
+          pave: <RingDrawing style="pave" />,
+          "three-stone": <RingDrawing style="three-stone" />,
+        },
         styles: {
           solitaire: <RingDrawing style="solitaire" topOnly className="w-full max-w-28" />,
           pave: <RingDrawing style="pave" topOnly className="w-full max-w-28" />,

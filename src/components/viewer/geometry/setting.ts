@@ -1,4 +1,5 @@
 import {
+  BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
   type Curve,
@@ -48,23 +49,27 @@ export function paveLayout(radius: number) {
 /** Joins rings of points into a tube. Each ring lists its points in the same turning direction. */
 function skin(rings: Vector3[][], shades: number[][], closed: boolean): BufferGeometry {
   const across = rings[0].length;
-  const indices: number[] = [];
-  for (let i = 0; i < rings.length - (closed ? 0 : 1); i++) {
-    for (let j = 0; j < across; j++) {
-      const next = ((i + 1) % rings.length) * across;
+  const gaps = rings.length - (closed ? 0 : 1);
+  const positions = new Float32Array(rings.length * across * 3);
+  const colors = new Float32Array(positions.length);
+  const indices = new Uint32Array(gaps * across * 6);
+  for (const [i, ring] of rings.entries()) {
+    const next = ((i + 1) % rings.length) * across;
+    for (const [j, point] of ring.entries()) {
       const a = i * across + j;
+      point.toArray(positions, a * 3);
+      colors.fill(shades[i][j], a * 3, a * 3 + 3);
+      if (i === gaps) continue;
       const b = next + j;
       const c = next + ((j + 1) % across);
       const d = i * across + ((j + 1) % across);
-      indices.push(a, b, d, b, c, d);
+      indices.set([a, b, d, b, c, d], a * 6);
     }
   }
   const geometry = new BufferGeometry();
-  const positions = rings.flat().flatMap((point) => point.toArray());
-  const colors = shades.flat().flatMap((shade) => [shade, shade, shade]);
-  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-  geometry.setIndex(indices);
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new BufferAttribute(colors, 3));
+  geometry.setIndex(new BufferAttribute(indices, 1));
   geometry.computeVertexNormals();
   return geometry;
 }

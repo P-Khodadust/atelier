@@ -79,7 +79,7 @@ const fragmentShader = /* glsl */ `
     // The rounded inner rim mirrors the whole ring in a hair's width, which would only flicker.
     float inward = length(vPoint.xy) < band.x + 0.6 ? -dot(normal.xy, normalize(vPoint.xy)) : 0.0;
     float rim = smoothstep(0.05, 0.3, inward) * (1.0 - smoothstep(0.95, 0.995, inward));
-    vec3 average = metal * vShade * lightFrom(point, reflect(ray, normal), 5.0);
+    vec3 blurred = reflect(ray, normal);
     float calm = max(rim, smoothstep(0.05, 0.22, turning));
 
     for (int bounce = 0; bounce < 3 && calm < 1.0; bounce++) {
@@ -93,17 +93,31 @@ const fragmentShader = /* glsl */ `
       blur += 0.5;
     }
 
-    vec3 light = vec3(0.0);
-    if (calm == 1.0) {
-      // Only the average is seen here.
-    } else if (stoneHit(point, ray, normal)) {
-      vec3 through = normalize(vec3(ray.x, abs(ray.y) + 0.4, ray.z));
-      light = 0.2 * lightFrom(point, reflect(ray, normal), blur) + 0.5 * lightFrom(point, through, 3.0);
-    } else {
-      light = lightFrom(point, ray, blur);
+    vec3 clear = tint * (1.0 - calm);
+    bool stone = calm < 1.0 && stoneHit(point, ray, normal);
+
+    // Up to three looks at the surroundings, in a loop for the same reason as in the diamond.
+    vec3 color = vec3(0.0);
+    for (int look = 0; look < 3; look++) {
+      vec3 share = metal * vShade * calm;
+      vec3 from = vPoint;
+      vec3 towards = blurred;
+      float softness = 5.0;
+      if (look == 1) {
+        share = clear * (stone ? 0.2 : 1.0);
+        from = point;
+        towards = stone ? reflect(ray, normal) : ray;
+        softness = blur;
+      } else if (look == 2) {
+        share = stone ? clear * 0.5 : vec3(0.0);
+        from = point;
+        towards = normalize(vec3(ray.x, abs(ray.y) + 0.4, ray.z));
+        softness = 3.0;
+      }
+      if (share != vec3(0.0)) color += share * lightFrom(from, towards, softness);
     }
 
-    gl_FragColor = vec4(mix(tint * light, average, calm), 1.0);
+    gl_FragColor = vec4(color, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
 

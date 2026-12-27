@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { GEM_CUTS, type Facet } from "@/components/viewer/geometry/gem-cuts";
+import { gemCut, type Facet } from "@/components/viewer/geometry/gem-cuts";
 import type { Shape } from "@/config/options";
 
 const facesUp = ([a, b, c]: Facet) =>
@@ -10,7 +10,7 @@ const outline = (facet: Facet) =>
 
 /** The real upper facets of a cut as a line drawing, seen from above. */
 export function CutDrawing({ shape }: { shape: Shape }) {
-  const facets = GEM_CUTS[shape].facets.filter(facesUp);
+  const facets = gemCut(shape).facets.filter(facesUp);
   const lengths = facets.flat().map(({ z }) => -z);
   const top = Math.min(...lengths);
   const middle = (top + Math.max(...lengths)) / 2;

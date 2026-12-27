@@ -42,7 +42,7 @@ export function HeaderTools() {
             locale={locale}
             lang={locale}
             scroll={false}
-            aria-label={name}
+            aria-label={`${locale.toUpperCase()}, ${name}`}
             aria-current={locale === current ? "true" : undefined}
             className={cn(
               "plain-option",

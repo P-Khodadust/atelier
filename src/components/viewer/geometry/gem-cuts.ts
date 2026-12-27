@@ -199,13 +199,17 @@ function pearOutline(angle: number): Point {
   ];
 }
 
-export const GEM_CUTS: Record<Shape, GemCut> = {
-  round: brilliant(ellipse(3.25, 3.25), 3.25, [45, 135, 225, 315]),
-  oval: brilliant(ellipse(2.85, 3.9), 2.85, [38, 142, 218, 322]),
-  emerald: emerald(),
-  pear: brilliant(pearOutline, 2.77, [0, 80, 145, 215, 280]),
-  cushion: brilliant(cushionOutline, 2.75, [45, 135, 225, 315]),
+const CUTTERS: Record<Shape, () => GemCut> = {
+  round: () => brilliant(ellipse(3.25, 3.25), 3.25, [45, 135, 225, 315]),
+  oval: () => brilliant(ellipse(2.85, 3.9), 2.85, [38, 142, 218, 322]),
+  emerald,
+  pear: () => brilliant(pearOutline, 2.77, [0, 80, 145, 215, 280]),
+  cushion: () => brilliant(cushionOutline, 2.75, [45, 135, 225, 315]),
 };
+const finished: Partial<Record<Shape, GemCut>> = {};
+
+/** Cuts a shape when it is first needed, because all of them at once would hold up the page. */
+export const gemCut = (shape: Shape): GemCut => (finished[shape] ??= CUTTERS[shape]());
 
 /** Height of the stone's upper surface above the girdle at a point seen from above. */
 export function crownHeightAt({ planes }: GemCut, x: number, z: number): number {

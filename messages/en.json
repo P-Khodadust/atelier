@@ -5,6 +5,8 @@
   },
   "builder": {
     "preview": "3D preview of your ring: {metal}, {style}, {stone}",
+    "drawing": "Drawing of your ring: {metal}, {style}, {stone}",
+    "no3d": "The 3D view is not available here, so you see a drawing. Everything else works as usual, except the image download.",
     "stopTurning": "Stop turning the ring",
     "startTurning": "Turn the ring",
     "language": "Language",

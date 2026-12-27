@@ -29,8 +29,9 @@ const vertexShader = /* glsl */ `
 
 /**
  * Follows light through the stone twice, once for the red end of the spectrum and once for the
- * blue end, because diamond bends them differently. At every facet some light leaves and the rest bounces on. The stone is convex, so
- * the next facet is simply the nearest plane in the ray's direction.
+ * blue end, because diamond bends them differently. At every facet some light leaves and the rest
+ * bounces on. The stone is convex, so the next facet is simply the nearest plane in the ray's
+ * direction.
  */
 const fragmentShader = /* glsl */ `
   #include <common>
@@ -94,13 +95,21 @@ const fragmentShader = /* glsl */ `
   }
 
   vec3 trace(vec3 point, vec3 facet, float ior) {
-    vec3 view = normalize(point - vEye);
-    float surface = reflected(clamp(dot(-view, facet), 0.0, 1.0));
-    vec3 light = surface * outside(point, reflect(view, facet));
-    float energy = 1.0 - surface;
-    vec3 ray = refract(view, facet, 1.0 / ior);
+    vec3 ray = normalize(point - vEye);
+    float mirrored = reflected(clamp(dot(-ray, facet), 0.0, 1.0));
+    float energy = 1.0 - mirrored;
+    // The light that leaves next: first what the surface mirrors, then a share at every bounce.
+    float share = mirrored;
+    vec3 outward = reflect(ray, facet);
+    ray = refract(ray, facet, 1.0 / ior);
+    vec3 light = vec3(0.0);
 
-    for (int bounce = 0; bounce < BOUNCES; bounce++) {
+    // Drivers copy a function into every place that calls it. With one place for the long
+    // "outside", the first visit does not have to wait for the diamond.
+    for (int bounce = 0; bounce <= BOUNCES; bounce++) {
+      if (share > 0.0) light += share * outside(point, outward);
+      if (bounce == BOUNCES || energy < 0.06) break;
+
       float nearest = 1e5;
       vec3 wall = ray;
       for (int i = 0; i < FACETS; i++) {
@@ -116,11 +125,12 @@ const fragmentShader = /* glsl */ `
 
       float cosine = dot(ray, wall);
       float leaving = 1.0 - ior * ior * (1.0 - cosine * cosine);
+      share = 0.0;
       if (leaving > 0.0) {
         float kept = reflected(sqrt(leaving));
-        light += energy * (1.0 - kept) * outside(point, refract(ray, -wall, ior));
+        share = energy * (1.0 - kept);
+        outward = refract(ray, -wall, ior);
         energy *= kept;
-        if (energy < 0.06) break;
       }
       ray = reflect(ray, wall);
     }
@@ -133,9 +143,12 @@ const fragmentShader = /* glsl */ `
     #if PATHS == 2
       // Each path starts from its own spot inside the pixel, which also smooths the facet edges.
       vec3 shift = 0.25 * (dFdx(vPoint) + dFdy(vPoint));
-      vec3 red = trace(vPoint - shift, facet, IOR_RED);
-      vec3 blue = trace(vPoint + shift, facet, IOR_BLUE);
-      vec3 color = vec3(red.r, 0.5 * (red.g + blue.g), blue.b);
+      vec3 color = vec3(0.0);
+      for (int path = 0; path < 2; path++) {
+        float blue = float(path);
+        vec3 start = vPoint + mix(-shift, shift, blue);
+        color += trace(start, facet, mix(IOR_RED, IOR_BLUE, blue)) * vec3(1.0 - blue, 0.5, blue);
+      }
     #else
       vec3 color = trace(vPoint, facet, IOR_RED);
     #endif

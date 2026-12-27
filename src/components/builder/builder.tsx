@@ -25,7 +25,7 @@ const loadFeatures = () => import("./motion-features").then((features) => featur
 
 /** Drawn on the server, so that the browser does not have to load three.js for them. */
 type Drawings = {
-  ring: ReactNode;
+  rings: Record<Style, ReactNode>;
   styles: Record<Style, ReactNode>;
   shapes: Record<Shape, ReactNode>;
 };
@@ -124,7 +124,7 @@ export function Builder({ drawings }: { drawings: Drawings }) {
             <HeaderTools />
           </header>
           <div className="sticky top-0 z-10 h-[42svh] wide:h-svh">
-            <RingViewer placeholder={drawings.ring} />
+            <RingViewer rings={drawings.rings} shapes={drawings.shapes} />
           </div>
           <div className="@container flex min-h-[58svh] flex-col wide:min-h-svh wide:pt-16">
             <div className="grid gap-2 px-6 pt-5 pb-8 @[29rem]:gap-6 @[29rem]:px-8">
