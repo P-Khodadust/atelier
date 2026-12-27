@@ -1,8 +1,9 @@
 <div align="center">
 
-<img src="docs/images/demo.gif" alt="Choosing a metal, a setting, a diamond and an engraving, then adding the ring to the cart" width="100%">
-
-# Atelier
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo-light.svg" alt="Atelier" width="380">
+</picture>
 
 ### A 3D engagement-ring configurator that plugs into Shopify
 
@@ -13,6 +14,8 @@
 [![MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
 
 **[Live demo](https://atelier-ring.vercel.app)** · [What it does](#-what-it-does) · [How it works](#-how-it-works) · [Plug it into your Shopify store](#-how-to-plug-this-into-your-shopify-store) · [Run it locally](#-run-it-locally) · [Deploy](#-deploy)
+
+<img src="docs/images/demo.gif" alt="Choosing a metal, a setting, a diamond and an engraving, then adding the ring to the cart" width="100%">
 
 </div>
 
