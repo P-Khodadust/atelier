@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { floorShade } from "./surroundings";
 
 const vertexShader = /* glsl */ `
   varying vec2 vPlace;
@@ -10,25 +11,20 @@ const vertexShader = /* glsl */ `
   }
 `;
 
-/**
- * Soft shadow of an upright ring. The band curves away from the ground on both sides of the point
- * where it stands, so its shadow gets wider and lighter there, as it does under a real light tent.
- */
 const fragmentShader = /* glsl */ `
   uniform float radius;
   varying vec2 vPlace;
+  ${floorShade}
   void main() {
-    float x = min(abs(vPlace.x), radius);
-    float height = radius - sqrt(max(radius * radius - x * x, 0.0));
-    float spread = 0.6 + 0.5 * height + 0.6 * max(abs(vPlace.x) - radius, 0.0);
-    float band = 0.62 / spread * exp(-vPlace.y * vPlace.y / (2.0 * spread * spread));
-    band *= 1.0 - smoothstep(0.75, 1.25, abs(vPlace.x) / radius);
-    float room = 0.1 * exp(-dot(vPlace, vPlace) / (radius * radius * 0.7));
-    gl_FragColor = vec4(0.05, 0.1, 0.16, min(band + room, 0.7));
+    // The grain hides the steps that a very soft gradient shows on screen.
+    float grain = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 128.0;
+    float shade = floorShade(vPlace, radius);
+    gl_FragColor = vec4(0.04, 0.06, 0.09, shade + grain * smoothstep(0.0, 0.02, shade));
     #include <colorspace_fragment>
   }
 `;
 
+/** Soft shadow under an upright ring: narrow and dark where it stands, wide and light further out. */
 export function GroundShadow({ radius }: { radius: number }) {
   const uniforms = useMemo(() => ({ radius: { value: radius } }), [radius]);
   return (

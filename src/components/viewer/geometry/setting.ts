@@ -16,15 +16,22 @@ import { crownHeightAt, type GemCut } from "./gem-cuts";
  * Vertex colours hold contact shading: metal gets darker where other parts block the light.
  */
 
-/** Width along the finger, thickness, and how square the cross-section is (2 is an ellipse). */
-const BANDS: Record<Style, { top: number; bottom: number; thickness: number; square: number }> = {
-  solitaire: { top: 1.55, bottom: 2.1, thickness: 1.45, square: 2.2 },
-  pave: { top: 1.75, bottom: 1.75, thickness: 1.55, square: 2.9 },
-  "three-stone": { top: 1.7, bottom: 2.2, thickness: 1.5, square: 2.2 },
+/** Width along the finger, thickness, and how square the outside is (2 is a smooth dome). */
+export const BANDS: Record<
+  Style,
+  { top: number; bottom: number; thickness: number; square: number }
+> = {
+  solitaire: { top: 1.7, bottom: 2.1, thickness: 1.4, square: 2.3 },
+  pave: { top: 1.9, bottom: 1.9, thickness: 1.5, square: 3 },
+  "three-stone": { top: 1.8, bottom: 2.2, thickness: 1.45, square: 2.3 },
 };
+/** The inside is almost flat with rounded edges, so that the ring slides over the finger. */
+const INSIDE_SQUARE = 3;
+/** The widest line of the band, as a share of its thickness from the inside. */
+const WAIST = 0.36;
 
 /** Small stones along the upper half of the band. Angles are measured from the top. */
-const PAVE = { stone: 1.3, spacing: 1.39, from: 0.14, to: 1.5, scallop: 0.08 };
+const PAVE = { stone: 1.3, spacing: 1.36, from: 0.14, to: 1.5, rail: 0.24, depth: 0.32 };
 
 /** EU sizes are the inner circumference. */
 export const innerRadius = (size: number) => size / (2 * Math.PI);
@@ -64,12 +71,11 @@ function skin(rings: Vector3[][], shades: number[][], closed: boolean): BufferGe
 
 export function bandGeometry(size: number, style: Style): BufferGeometry {
   const { top, bottom, thickness, square } = BANDS[style];
-  const around = style === "pave" ? 720 : 256;
-  const across = 48;
-  const centre = innerRadius(size) + thickness / 2;
+  const around = style === "pave" ? 512 : 256;
+  const across = style === "pave" ? 128 : 64;
+  const inner = innerRadius(size);
   const radius = outerRadius(size, style);
   const pave = style === "pave" ? paveLayout(radius) : undefined;
-  const curve = (value: number) => Math.sign(value) * Math.abs(value) ** (2 / square);
 
   const rings: Vector3[][] = [];
   const shades: number[][] = [];
@@ -77,33 +83,29 @@ export function bandGeometry(size: number, style: Style): BufferGeometry {
     const angle = (i / around) * Math.PI * 2;
     const fromTop = Math.min(angle, Math.PI * 2 - angle);
     const width = bottom + (top - bottom) * ((1 + Math.cos(angle)) / 2) ** 2;
-    // 0 beside a stone, 1 between two stones: the edge curves in and the metal is shaded there.
-    let gap = 0;
-    if (pave) {
-      const inRow =
-        MathUtils.smoothstep(fromTop, PAVE.from, PAVE.from + pave.step) *
-        (1 - MathUtils.smoothstep(fromTop, pave.end - pave.step, pave.end));
-      gap = (inRow * (1 + Math.cos(((fromTop - PAVE.from) / pave.step) * Math.PI * 2))) / 2;
-    }
-    const underStone = Math.exp(-(((fromTop * radius) / 2.2) ** 2));
+    // The small stones sit in a channel between two thin rails.
+    const channel = pave
+      ? MathUtils.smoothstep(fromTop, PAVE.from - 0.03, PAVE.from + 0.03) *
+        (1 - MathUtils.smoothstep(fromTop, pave.end - 0.03, pave.end + 0.03))
+      : 0;
 
     const ring: Vector3[] = [];
     const shade: number[] = [];
     for (let j = 0; j < across; j++) {
       const turn = (j / across) * Math.PI * 2;
       const outward = Math.sin(turn);
-      const distance = centre + (thickness / 2) * curve(outward);
-      const outside = MathUtils.smoothstep(outward, 0.2, 0.9);
-      const inside = MathUtils.smoothstep(-outward, 0.1, 0.9);
-      const scallop = PAVE.scallop * gap * MathUtils.smoothstep(outward, -0.3, 0.7);
-      ring.push(
-        new Vector3(
-          distance * Math.sin(angle),
-          distance * Math.cos(angle),
-          ((width - scallop) / 2) * curve(Math.cos(turn)),
-        ),
-      );
-      shade.push(1 - 0.5 * underStone * outside - 0.55 * gap * outside - 0.22 * inside);
+      const power = 2 / (outward > 0 ? square : INSIDE_SQUARE);
+      const curve = (value: number) => Math.sign(value) * Math.abs(value) ** power;
+      const z = (width / 2) * curve(Math.cos(turn));
+      const wall = width / 2 - PAVE.rail;
+      const sunk =
+        outward > 0 ? channel * (1 - MathUtils.smoothstep(Math.abs(z), wall - 0.05, wall + 0.05)) : 0;
+      const distance =
+        inner +
+        thickness * (WAIST + (outward > 0 ? 1 - WAIST : WAIST) * curve(outward)) -
+        PAVE.depth * sunk;
+      ring.push(new Vector3(distance * Math.sin(angle), distance * Math.cos(angle), z));
+      shade.push(1 - 0.75 * sunk);
     }
     rings.push(ring);
     shades.push(shade);
@@ -144,6 +146,19 @@ function wire(
 /** Distance from the outside of the band up to the girdle of a 1 ct stone. */
 export const seatHeight = (cut: GemCut) => cut.pavilionDepth + 0.25;
 
+/** Start and end of the straight parts of each claw, measured from the girdle, for reflections. */
+export const clawLines = (cut: GemCut): Vector3[] =>
+  cut.prongs.flatMap(([x, z]) => {
+    const edge = 1 + 0.18 / Math.hypot(x, z);
+    const tip = crownHeightAt(cut, x * 0.79, z * 0.79) + 0.07;
+    return [
+      new Vector3(x * 0.17, 0.2 - seatHeight(cut), z * 0.17),
+      new Vector3(x * edge, -0.3, z * edge),
+      new Vector3(x * edge, -0.3, z * edge),
+      new Vector3(x * 0.79, tip, z * 0.79),
+    ];
+  });
+
 /** Claws and gallery rail for a 1 ct stone. The origin is on the outside of the band. */
 export function headGeometry(cut: GemCut): BufferGeometry {
   const girdleY = seatHeight(cut);
@@ -152,7 +167,7 @@ export function headGeometry(cut: GemCut): BufferGeometry {
     return new Vector3(x * scale, y, z * scale);
   };
   // Metal below the stone sits in its shadow.
-  const shade = ({ y }: Vector3) => MathUtils.mapLinear(MathUtils.clamp(y, 0, girdleY), 0, girdleY, 0.62, 1);
+  const shade = ({ y }: Vector3) => MathUtils.mapLinear(MathUtils.clamp(y, 0, girdleY), 0, girdleY, 0.7, 1);
 
   const claws = cut.prongs.map((point) => {
     const onCrown = (share: number, lift: number) =>
@@ -168,7 +183,7 @@ export function headGeometry(cut: GemCut): BufferGeometry {
     ]);
     // Slim at the base, strongest where it holds the edge, then a fine rounded point.
     const radius = (t: number) => {
-      const body = 0.25 + 0.1 * MathUtils.smoothstep(t, 0.3, 0.72);
+      const body = 0.23 + 0.08 * MathUtils.smoothstep(t, 0.3, 0.72);
       const taper = 1 - 0.42 * MathUtils.smoothstep(t, 0.76, 0.97);
       const end = Math.sqrt(1 - MathUtils.clamp((t - 0.94) / 0.06, 0, 1) ** 2);
       return body * taper * end;
@@ -182,12 +197,12 @@ export function headGeometry(cut: GemCut): BufferGeometry {
     "catmullrom",
     0.2,
   );
-  return mergeGeometries([...claws, wire(rail, 120, () => 0.24, shade, true)]);
+  return mergeGeometries([...claws, wire(rail, 120, () => 0.2, shade, true)]);
 }
 
 /** One of the tiny beads that hold the pavé stones. */
 export function beadGeometry(): BufferGeometry {
-  const bead = new SphereGeometry(0.17, 14, 10);
+  const bead = new SphereGeometry(0.17, 20, 14);
   const white = new Float32Array(bead.getAttribute("position").count * 3).fill(1);
   return bead.setAttribute("color", new Float32BufferAttribute(white, 3));
 }

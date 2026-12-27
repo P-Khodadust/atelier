@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CanvasTexture, PlaneGeometry } from "three";
+import { CanvasTexture, PlaneGeometry, SRGBColorSpace } from "three";
 
 const LETTER_HEIGHT = 1.15;
 const PIXELS_PER_MM = 96;
+/** How far the satin patch reaches around the letters, in pixels. */
+const SATIN = 36;
 
-/** Draws the text with the page's display font. */
-async function drawText(text: string): Promise<CanvasTexture> {
+/** Draws dark letters in the page's display font, on a satin patch that keeps them readable. */
+async function drawText(text: string, metal: string): Promise<CanvasTexture> {
   const [family] = getComputedStyle(document.documentElement)
     .getPropertyValue("--font-marcellus")
     .split(",");
@@ -19,26 +21,35 @@ async function drawText(text: string): Promise<CanvasTexture> {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("This browser cannot draw the engraving.");
   context.font = font;
-  canvas.width = Math.ceil(context.measureText(text).width) + 16;
+  canvas.width = Math.ceil(context.measureText(text).width) + 2 * SATIN;
   canvas.height = LETTER_HEIGHT * PIXELS_PER_MM * 1.4;
   context.font = font;
-  context.fillStyle = "#fff";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText(text, canvas.width / 2, canvas.height / 2);
+  const write = () => context.fillText(text, canvas.width / 2, canvas.height / 2);
+  context.fillStyle = metal;
+  context.shadowColor = metal;
+  context.shadowBlur = SATIN;
+  for (let layer = 0; layer < 4; layer++) write();
+  context.shadowColor = "transparent";
+  context.fillStyle = "#2b2019";
+  write();
   const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
 
+type EngravingProps = { text: string; metal: string; radius: number };
+
 /** Text cut into the inside of the band, opposite the stone. */
-export function Engraving({ text, radius }: { text: string; radius: number }) {
+export function Engraving({ text, metal, radius }: EngravingProps) {
   const [texture, setTexture] = useState<CanvasTexture>();
 
   useEffect(() => {
     let current = true;
     let drawn: CanvasTexture | undefined;
-    void drawText(text).then((result) => {
+    void drawText(text, metal).then((result) => {
       if (!current) return result.dispose();
       drawn = result;
       setTexture(result);
@@ -47,7 +58,7 @@ export function Engraving({ text, radius }: { text: string; radius: number }) {
       current = false;
       drawn?.dispose();
     };
-  }, [text]);
+  }, [text, metal]);
 
   const geometry = useMemo(() => {
     if (!texture) return undefined;
@@ -66,13 +77,7 @@ export function Engraving({ text, radius }: { text: string; radius: number }) {
   if (!texture || !geometry) return null;
   return (
     <mesh geometry={geometry}>
-      <meshStandardMaterial
-        alphaMap={texture}
-        transparent
-        color="#2a1c10"
-        metalness={0.4}
-        roughness={0.6}
-      />
+      <meshBasicMaterial map={texture} transparent opacity={0.9} toneMapped={false} />
     </mesh>
   );
 }

@@ -93,7 +93,9 @@ function brilliant(outline: (angle: number) => Point, halfWidth: number, prongs:
   // Slopes are relative to the stone's width in that direction, so long stones keep one height.
   const facet = (angle: number, height: number, slope: number, share = 1) => {
     const { outward, distance } = edgeAt(angle);
-    return slopingFacet(outward, distance * share, height, slope / distance);
+    // Below the girdle, the ends of long stones stay steep: light falls through shallow facets.
+    const run = slope < 0 ? Math.min(distance, 1.12 * halfWidth) : distance;
+    return slopingFacet(outward, distance * share, height, slope / run);
   };
 
   const mains = spread(8);
@@ -115,8 +117,8 @@ function brilliant(outline: (angle: number) => Point, halfWidth: number, prongs:
 
   return {
     facets: cutFacets([...slopes, ...sides]),
-    // Every third side is enough for light, and keeps the shader fast on phones.
-    planes: [...slopes, ...sides.filter((_, index) => index % 3 === 0)],
+    // Every sixth side is enough for light, and keeps the shader fast on phones.
+    planes: [...slopes, ...sides.filter((_, index) => index % 6 === 0)],
     girdle: spread(48).map(outline),
     prongs: prongs.map((degrees) => outline((degrees * TURN) / 360)),
     halfWidth,
