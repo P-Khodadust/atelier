@@ -1,4 +1,4 @@
-import { ShaderMaterial, type Texture, Vector4 } from "three";
+import { type Color, ShaderMaterial, type Texture, Vector4 } from "three";
 import type { GemCut } from "./geometry/gem-cuts";
 
 const vertexShader = /* glsl */ `
@@ -29,6 +29,7 @@ const fragmentShader = /* glsl */ `
 
   uniform sampler2D light;
   uniform vec4 facets[FACETS];
+  uniform vec3 metal;
 
   varying vec3 vPoint;
   varying vec3 vFacet;
@@ -49,6 +50,8 @@ const fragmentShader = /* glsl */ `
     vec3 color = texture2D(light, equirectUv(world)).rgb;
     // The person looking at the stone blocks some light, which draws the dark arrows in it.
     float blocked = smoothstep(0.93, 0.99, dot(world, toEye));
+    // Light from below has bounced off the setting and takes on its colour.
+    color *= mix(vec3(1.0), metal, 0.3 * smoothstep(0.05, -0.5, world.y));
     return color * (1.0 - 0.8 * blocked);
   }
 
@@ -100,13 +103,19 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export function diamondMaterial(cut: GemCut, light: Texture, bounces: number): ShaderMaterial {
+export function diamondMaterial(
+  cut: GemCut,
+  light: Texture,
+  metal: Color,
+  bounces: number,
+): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader,
     fragmentShader,
     defines: { FACETS: cut.planes.length, BOUNCES: bounces },
     uniforms: {
       light: { value: light },
+      metal: { value: metal },
       facets: {
         value: cut.planes.map(({ normal, constant }) => new Vector4(...normal.toArray(), -constant)),
       },

@@ -9,7 +9,6 @@ import {
   MathUtils,
   MeshPhysicalMaterial,
   Object3D,
-  SphereGeometry,
   type Texture,
 } from "three";
 import type { Metal, Shape } from "@/config/options";
@@ -17,10 +16,18 @@ import type { Design } from "@/lib/design";
 import { diamondMaterial } from "./diamond-material";
 import { Engraving } from "./engraving";
 import { facetGeometry, GEM_CUTS } from "./geometry/gem-cuts";
-import { bandGeometry, headGeometry, innerRadius, outerRadius, seatHeight } from "./geometry/setting";
+import {
+  bandGeometry,
+  beadGeometry,
+  headGeometry,
+  innerRadius,
+  outerRadius,
+  paveLayout,
+  seatHeight,
+} from "./geometry/setting";
 
 const METAL_COLORS: Record<Metal, string> = {
-  "yellow-gold": "#f7d596",
+  "yellow-gold": "#fcd392",
   "white-gold": "#eae7e0",
   "rose-gold": "#f3bca4",
   platinum: "#dadde0",
@@ -30,26 +37,26 @@ const METAL_COLORS: Record<Metal, string> = {
 const EASE = 6;
 const INSTANT = 1000;
 const SIDE_STONE_SCALE = 0.62;
-/** Small stones along the upper half of the band. `from` and `to` are angles from the top. */
-const PAVE = { diameter: 1.35, spacing: 1.5, from: 0.16, to: 1.5 };
-const STONE_SCALE = PAVE.diameter / 2 / GEM_CUTS.round.halfWidth;
 
-type StoneProps = { shape: Shape; light: Texture };
+type StoneProps = { shape: Shape; light: Texture; metal: MeshPhysicalMaterial };
 
-function Stone({ shape, light }: StoneProps) {
+function Stone({ shape, light, metal }: StoneProps) {
   const geometry = useMemo(() => facetGeometry(GEM_CUTS[shape].facets), [shape]);
-  const material = useMemo(() => diamondMaterial(GEM_CUTS[shape], light, 6), [shape, light]);
+  const material = useMemo(
+    () => diamondMaterial(GEM_CUTS[shape], light, metal.color, 6),
+    [shape, light, metal],
+  );
   return <mesh geometry={geometry} material={material} />;
 }
 
-function Head({ shape, light, metal }: StoneProps & { metal: MeshPhysicalMaterial }) {
+function Head({ shape, light, metal }: StoneProps) {
   const cut = GEM_CUTS[shape];
   const geometry = useMemo(() => headGeometry(cut), [cut]);
   return (
     <>
       <mesh geometry={geometry} material={metal} />
       <group position-y={seatHeight(cut)}>
-        <Stone shape={shape} light={light} />
+        <Stone shape={shape} light={light} metal={metal} />
       </group>
     </>
   );
@@ -59,38 +66,42 @@ function Pave({ radius, light, metal }: { radius: number; light: Texture; metal:
   const stones = useRef<InstancedMesh>(null);
   const beads = useRef<InstancedMesh>(null);
   const stone = useMemo(() => facetGeometry(GEM_CUTS.round.facets), []);
-  const sparkle = useMemo(() => diamondMaterial(GEM_CUTS.round, light, 3), [light]);
-  const bead = useMemo(() => new SphereGeometry(0.2, 10, 8), []);
-  const perSide = Math.floor(((PAVE.to - PAVE.from) * radius) / PAVE.spacing);
+  const sparkle = useMemo(
+    () => diamondMaterial(GEM_CUTS.round, light, metal.color, 3),
+    [light, metal],
+  );
+  const bead = useMemo(() => beadGeometry(), []);
+  const layout = useMemo(() => paveLayout(radius), [radius]);
+  const count = layout.angles.length;
 
   useLayoutEffect(() => {
     if (!stones.current || !beads.current) return;
     const marker = new Object3D();
+    const stoneScale = layout.stone / 2 / GEM_CUTS.round.halfWidth;
     const place = (mesh: InstancedMesh, index: number, angle: number, height: number, z: number) => {
       marker.position.set(Math.sin(angle) * height, Math.cos(angle) * height, z);
       marker.rotation.z = -angle;
-      marker.scale.setScalar(mesh === stones.current ? STONE_SCALE : 1);
+      marker.scale.setScalar(mesh === stones.current ? stoneScale : 1);
       marker.updateMatrix();
       mesh.setMatrixAt(index, marker.matrix);
     };
-    const step = PAVE.spacing / radius;
-    for (let i = 0; i < perSide; i++) {
+    for (const [i, angle] of layout.angles.entries()) {
       for (const [side, sign] of [1, -1].entries()) {
-        const angle = PAVE.from + (i + 0.5) * step;
-        place(stones.current, i * 2 + side, sign * angle, radius + 0.08, 0);
-        for (const [edge, z] of [0.62, -0.62].entries()) {
-          place(beads.current, i * 4 + side * 2 + edge, sign * (angle + step / 2), radius + 0.05, z);
+        place(stones.current, i * 2 + side, sign * angle, radius + 0.06, 0);
+        for (const [edge, z] of [0.43, -0.43].entries()) {
+          const between = sign * (angle + layout.step / 2);
+          place(beads.current, i * 4 + side * 2 + edge, between, radius + 0.09, z);
         }
       }
     }
     stones.current.instanceMatrix.needsUpdate = true;
     beads.current.instanceMatrix.needsUpdate = true;
-  }, [perSide, radius]);
+  }, [layout, radius]);
 
   return (
-    <group key={perSide}>
-      <instancedMesh ref={stones} args={[stone, sparkle, perSide * 2]} frustumCulled={false} />
-      <instancedMesh ref={beads} args={[bead, metal, perSide * 4]} frustumCulled={false} />
+    <group key={count}>
+      <instancedMesh ref={stones} args={[stone, sparkle, count * 2]} frustumCulled={false} />
+      <instancedMesh ref={beads} args={[bead, metal, count * 4]} frustumCulled={false} />
     </group>
   );
 }
@@ -104,7 +115,13 @@ export function Ring({ design, light, reducedMotion }: RingProps) {
   const right = useRef<Group>(null);
 
   const material = useMemo(
-    () => new MeshPhysicalMaterial({ metalness: 1, roughness: 0.1, color: METAL_COLORS[metal] }),
+    () =>
+      new MeshPhysicalMaterial({
+        metalness: 1,
+        roughness: 0.055,
+        vertexColors: true,
+        color: METAL_COLORS[metal],
+      }),
     // The colour is only the starting point: useFrame blends to later choices.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -125,7 +142,7 @@ export function Ring({ design, light, reducedMotion }: RingProps) {
 
     // Side stones slide along the band so that they always sit right next to the centre stone.
     const sideScale = scale * SIDE_STONE_SCALE;
-    const reach = cut.halfWidth * (scale + sideScale) * 0.94;
+    const reach = cut.halfWidth * (scale + sideScale) * 0.9;
     const angle = Math.asin(Math.min(0.9, reach / (radius + seatHeight(cut) * sideScale)));
     for (const [side, sign] of [[left.current, -1], [right.current, 1]] as const) {
       side?.position.set(sign * Math.sin(angle) * radius, Math.cos(angle) * radius, 0);

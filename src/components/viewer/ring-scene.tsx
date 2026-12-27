@@ -1,11 +1,12 @@
 "use client";
 
-import { CameraControls, ContactShadows, Environment } from "@react-three/drei";
+import { CameraControls, Environment } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type Group, MathUtils, NeutralToneMapping, PerspectiveCamera } from "three";
 import { useDesignStore } from "@/store/design-store";
 import { outerRadius } from "./geometry/setting";
+import { GroundShadow } from "./ground-shadow";
 import { Ring } from "./ring";
 import { gemStudio, metalStudio } from "./studio";
 
@@ -88,17 +89,7 @@ export default function RingScene({ view }: { view: View }) {
       <Environment map={lights.metal} />
       <Turntable motion={view !== "ring" ? "face-camera" : touched || reducedMotion ? "hold" : "turn"}>
         <Ring design={design} light={lights.gem} reducedMotion={reducedMotion} />
-        {/* Drawn once per band. `far` must reach the ring's centre or the shadow stays empty. */}
-        <ContactShadows
-          key={`${design.size}-${design.style}`}
-          frames={1}
-          position-y={-outerRadius(design.size, design.style) - 0.3}
-          scale={40}
-          far={14}
-          blur={2}
-          opacity={0.5}
-          color="#17293a"
-        />
+        <GroundShadow radius={outerRadius(design.size, design.style)} />
       </Turntable>
       <Camera view={view} reducedMotion={reducedMotion} />
     </Canvas>

@@ -205,6 +205,14 @@ export const GEM_CUTS: Record<Shape, GemCut> = {
   cushion: brilliant(cushionOutline, 2.75, [45, 135, 225, 315]),
 };
 
+/** Height of the stone's upper surface above the girdle at a point seen from above. */
+export function crownHeightAt({ planes }: GemCut, x: number, z: number): number {
+  const heights = planes
+    .filter(({ normal }) => normal.y > 0.01)
+    .map(({ normal, constant }) => (-constant - normal.x * x - normal.z * z) / normal.y);
+  return Math.min(...heights);
+}
+
 /** Flat-shaded triangles, so that every facet reflects as one plane. */
 export function facetGeometry(facets: Facet[]): BufferGeometry {
   const triangles = facets.flatMap((facet) =>
