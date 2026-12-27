@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier design spec</title>
+<meta name="claude:search" content="Design spec for Atelier, a 3D engagement-ring configurator. Shows a mock-up of the ring builder on desktop and phone, the light and dark color tokens, the Marcellus and Hanken Grotesk type scale, spacing, corner, shadow and motion rules. White and pale blue with small touches of gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#FFFFFF,#14232F);--lining:light-dark(#DFE9F2,#1E3342);--ink:light-dark(#17293A,#F1F5F8);
+--muted:light-dark(#4F6172,#A9B9C6);--gold:light-dark(#80602A,#DDBB7A);--control:light-dark(#6F8192,#71879A);--line:light-dark(#D3DDE6,#2F4657);
+--display:Marcellus,"Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.display{font-family:var(--display);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:30px}h3{font-size:16px;font-weight:600;margin:0}
+p{margin:0;max-width:66ch}
+section,header{max-width:1240px;margin:auto;padding:56px 24px 0}
+header{padding-top:40px;display:grid;gap:12px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.split{display:grid;gap:32px;margin-top:24px}
+@media(min-width:860px){.split{grid-template-columns:1fr 1fr;gap:48px}}
+
+/* mock-up */
+.band{background:var(--lining);margin-top:32px;padding:32px 24px}
+.screen{max-width:1192px;margin:auto;background:var(--paper);display:grid;box-shadow:0 24px 60px rgb(0 0 0/.16)}
+.stage{background:var(--lining);display:grid;place-items:center;padding:20px;position:relative}
+.stage svg{width:min(100%,430px);height:auto;display:block}
+.panel{padding:28px;display:grid;gap:24px;align-content:start}
+.steps{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:15px;color:var(--muted);flex-wrap:wrap}
+.steps b{color:var(--ink);font-weight:500;border-bottom:2px solid var(--gold);padding-bottom:6px}
+.metals{display:flex;gap:14px;margin-top:12px}
+.metals i{width:44px;height:44px;border-radius:50%;border:3px solid var(--paper)}
+.metals i:first-child{outline:1.5px solid var(--gold)}
+.cuts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;text-align:center;font-size:13px}
+.cuts div{border:1px solid var(--line);padding:10px 4px 8px;border-radius:8px;corner-shape:bevel}
+.cuts div:first-child{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.cuts svg{width:100%;height:46px;display:block;margin-bottom:6px}
+.cut{fill:none;stroke:currentColor;stroke-width:.028;stroke-linejoin:round}
+.track{height:2px;background:var(--control);margin:20px 0 8px;position:relative}
+.track::before{content:"";position:absolute;left:0;width:20%;height:2px;background:var(--gold)}
+.track::after{content:"";position:absolute;left:20%;top:-10px;width:22px;height:22px;margin-left:-11px;background:var(--paper);border:1.5px solid var(--gold);border-radius:50%}
+.row{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.row b{font-weight:600}
+.price{font-size:30px;line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.btn{background:var(--ink);color:var(--paper);text-align:center;padding:13px 24px;font-weight:500;border-radius:10px;corner-shape:bevel}
+.btn.alt{background:none;color:var(--ink);box-shadow:none;border:1px solid var(--control)}
+@media(max-width:480px){.cuts{grid-template-columns:repeat(5,64px);overflow:hidden}}
+@media(min-width:860px){.screen{grid-template-columns:1.55fr 1fr}}
+
+/* tokens */
+.palette{display:grid;grid-template-columns:repeat(6,1fr);color:#17293A}
+.palette.night{color:#F1F5F8}
+.palette div{padding:72px 12px 12px;font-size:14px;line-height:1.35}
+.palette b{display:block;font-weight:600}
+@media(max-width:760px){.palette{grid-template-columns:repeat(3,1fr)}.palette div{padding-top:40px}}
+.type{display:grid;gap:18px;margin-top:24px}
+.type div{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:14px}
+@media(min-width:760px){.type div{grid-template-columns:220px 1fr;align-items:baseline}}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 24px;margin:16px 0 0}dt{font-weight:600}dd{margin:0;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:10px;margin-top:16px;font-size:13px;text-align:center;color:var(--muted)}
+.bars i{display:block;background:var(--gold);margin:0 auto 6px}
+.phone{width:300px;border:1px solid var(--line);background:var(--paper);box-shadow:0 24px 60px rgb(0 0 0/.16);margin:auto}
+.phone .stage svg{width:220px}.phone .panel{padding:18px;gap:16px}.phone .cuts{grid-template-columns:repeat(5,64px);overflow:hidden}
+.bar{border-top:1px solid var(--line);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar .price{font-size:24px}.bar .btn{padding:11px 16px;font-size:15px}
+footer{max-width:1240px;margin:auto;padding:56px 24px 48px}
+</style>
+</head>
+<body>
+<header>
+<h1>Atelier design spec</h1>
+<p>Mood: a ring on a jeweler’s blue-lined diamond paper, in daylight. Diamonds are often kept in folded white paper with a pale blue lining, which makes them look whiter. That gives Atelier its two main colors, and it makes gold look warmer.</p>
+</header>
+
+<div class="band">
+<div class="screen" role="img" aria-label="Mock-up of the desktop ring builder: the ring on a pale blue stage at left, options and price at right">
+  <div class="stage"><svg viewBox="0 0 400 430"><use href="#ring"/></svg></div>
+  <div class="panel">
+    <ol class="steps"><li><b>1 Setting</b></li><li>2 Diamond</li><li>3 Size and engraving</li><li>4 Review</li></ol>
+    <div><div class="row"><b>Metal</b><span class="small muted">Yellow gold</span></div>
+      <div class="metals"><i style="background:linear-gradient(135deg,#F3DDA0,#C99A3F)"></i><i style="background:linear-gradient(135deg,#F6F4EF,#BDB9B0)"></i><i style="background:linear-gradient(135deg,#F6D3C2,#C98A70)"></i><i style="background:linear-gradient(135deg,#EDF0F2,#9FA8AF)"></i></div></div>
+    <div><div class="row"><b>Shape</b><span class="small muted">Round</span></div><div class="cuts"></div></div>
+    <div><div class="row"><b>Carat</b><span class="small muted">1.0 ct</span></div><div class="track"></div></div>
+    <div class="row"><span class="muted">Total</span><span class="price">€6,180</span></div>
+    <div class="btn">Add to cart</div>
+  </div>
+</div>
+</div>
+<section style="padding-top:16px"><p class="small muted">Layout mock-up. The ring here is a flat drawing that stands in for the real 3D ring. It shows controls from two steps at once, so you can judge them together.</p></section>
+
+<section>
+<h2>Color</h2>
+<p style="margin-top:8px">Mostly white. Blue belongs to the stage behind the ring. Gold only marks what is selected and where you are, so the ring stays the brightest gold on screen. All text pairs pass WCAG AA.</p>
+<h3 style="margin:24px 0 8px">Light</h3>
+<div class="palette">
+<div style="background:#FFFFFF;border:1px solid #D3DDE6"><b>Paper</b>#FFFFFF</div><div style="background:#DFE9F2"><b>Lining</b>#DFE9F2</div><div style="background:#17293A;color:#fff"><b>Ink</b>#17293A</div><div style="background:#4F6172;color:#fff"><b>Muted</b>#4F6172</div><div style="background:#80602A;color:#fff"><b>Gold</b>#80602A</div><div style="background:#FFFFFF;border:3px solid #6F8192"><b>Control</b>#6F8192</div>
+</div>
+<h3 style="margin:24px 0 8px">Dark</h3>
+<div class="palette night">
+<div style="background:#14232F"><b>Paper</b>#14232F</div><div style="background:#1E3342"><b>Lining</b>#1E3342</div><div style="background:#F1F5F8;color:#14232F"><b>Ink</b>#F1F5F8</div><div style="background:#A9B9C6;color:#14232F"><b>Muted</b>#A9B9C6</div><div style="background:#DDBB7A;color:#14232F"><b>Gold</b>#DDBB7A</div><div style="background:#14232F;border:3px solid #71879A"><b>Control</b>#71879A</div>
+</div>
+</section>
+
+<section>
+<h2>Type</h2>
+<p style="margin-top:8px">Marcellus is modeled on letters cut into Roman stone, so it also becomes the engraving inside the band. Hanken Grotesk handles prices and everything you read or click. Both are free on Google Fonts.</p>
+<div class="type">
+<div><span class="small muted">Title, 44 px (phone 30)</span><span class="display" style="font-size:clamp(30px,4vw,44px)">Design your engagement ring</span></div>
+<div><span class="small muted">Step title, 26 px</span><span class="display" style="font-size:26px">Wählen Sie Ihren Diamanten</span></div>
+<div><span class="small muted">Price, 30 px, equal-width digits</span><span class="price">€12,480 &nbsp; 12.480 €</span></div>
+<div><span class="small muted">Engraving</span><span class="display" style="font-size:26px;color:var(--gold)">Für immer &amp; ewig</span></div>
+<div><span class="small muted">Body, 16 px, regular</span><span>A lab-grown diamond has the same crystal structure as a natural one.</span></div>
+<div><span class="small muted">Label, 15 to 16 px, 500 to 600</span><span style="font-weight:600">Ring size</span></div>
+<div><span class="small muted">Caption, 13 to 14 px</span><span class="small">EU 54 is a US 7</span></div>
+</div>
+</section>
+
+<section>
+<h2>Shape, space and depth</h2>
+<div class="split">
+<div>
+<p>Buttons and option tiles have small cut corners, like an emerald-cut diamond. Browsers without that feature show a small round corner instead.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><span class="btn">Add to cart</span><span class="btn alt">Save design</span></div>
+<dl><dt>Corners</dt><dd>8 px tiles, 10 px buttons, full circle for metals, none on the stage</dd><dt>Shadow</dt><dd>Only under the ring, and under panels that slide over the page</dd><dt>Touch</dt><dd>Every control is at least 44 px</dd><dt>Focus</dt><dd>2 px ink outline, 2 px away from the control</dd></dl>
+</div>
+<div><h3>Spacing in px</h3><div class="bars"></div>
+<p class="muted" style="margin-top:24px">Shape tiles use line drawings of each cut’s real facets, drawn for this project. No stock icons for diamonds.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Motion</h2>
+<div class="split">
+<dl style="margin:0"><dt>150 ms</dt><dd>Hover, press and selection</dd><dt>300 ms</dt><dd>Panels, drawers and step changes</dd><dt>700 ms</dt><dd>Changes to the ring: metal, stone, carat, camera</dd><dt>40 s</dt><dd>One slow turn of the ring, which stops when you touch it</dd></dl>
+<p>Everything slows into place with one easing curve, <span style="white-space:nowrap">cubic-bezier(.22, 1, .36, 1)</span>. One opening moment only: light sweeps across the ring as it first appears. With reduced motion switched on, the ring holds still and changes are instant.</p>
+</div>
+</section>
+
+<section>
+<h2>On a phone</h2>
+<div class="split" style="align-items:center">
+<div class="phone" role="img" aria-label="Mock-up of the phone layout: ring at the top, one step below, price bar at the bottom">
+  <div class="stage"><svg viewBox="0 0 400 430"><use href="#ring"/></svg></div>
+  <div class="panel"><span class="small muted">Step 2 of 4</span><span class="display" style="font-size:24px">Choose your diamond</span><div class="cuts"></div></div>
+  <div class="bar"><span class="price">€6,180</span><span class="btn">Next</span></div>
+</div>
+<p>The ring stays in view at the top while you change options below it. One step shows at a time. The price and the next action stay within reach of your thumb at the bottom.</p>
+</div>
+</section>
+<footer class="small muted">Studied for layout and mood only: Cartier, Mejuri and VRAI. Prices are demo values.</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8F6A24"/><stop offset=".2" stop-color="#F7E3AE"/><stop offset=".42" stop-color="#C6963C"/><stop offset=".6" stop-color="#FBEFCB"/><stop offset=".8" stop-color="#A67A2C"/><stop offset="1" stop-color="#E9CB83"/></linearGradient>
+<radialGradient id="s"><stop offset="0" stop-color="#17293A" stop-opacity=".34"/><stop offset="1" stop-color="#17293A" stop-opacity="0"/></radialGradient>
+<g id="ring"><ellipse cx="200" cy="404" rx="130" ry="13" fill="url(#s)"/><circle cx="200" cy="265" r="127" fill="none" stroke="url(#g)" stroke-width="17"/><circle cx="200" cy="265" r="118.5" fill="none" stroke="#7A5820" stroke-opacity=".45" stroke-width="1.5"/>
+<path d="M200 143 158 74M200 143l42-69M180 141h40" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/><g id="side"></g>
+<path d="M150 66l7 15M250 66l-7 15" stroke="#E2BF72" stroke-width="7" stroke-linecap="round"/></g>
+</defs></svg>
+
+<script>{
+const T=Math.PI/4;
+// Outline point of each cut; t runs clockwise from the top, r scales toward the centre.
+const outline={
+  round:(t,r)=>[r*Math.sin(t),-r*Math.cos(t)],
+  oval:(t,r)=>[.72*r*Math.sin(t),-r*Math.cos(t)],
+  pear:(t,r)=>[.86*r*Math.sin(t)*Math.abs(Math.sin(t/2)),-r*Math.cos(t)],
+  cushion:(t,r)=>{const p=v=>Math.sign(v)*Math.abs(v)**.62;return[.88*r*p(Math.sin(t)),-.92*r*p(Math.cos(t))]}
+};
+const path=pts=>'M'+pts.map(p=>p.map(v=>v.toFixed(3)).join(' ')).join('L');
+const brilliant=f=>{
+  let d=path([...Array(65).keys()].map(i=>f(i*Math.PI/32,1)))+'Z';
+  for(let k=0;k<8;k++){
+    const v=f(k*T,.55),w=f((k+1)*T,.55),s=f((k+.5)*T,.76);
+    d+=path([v,w])+path([v,s,w])+path([f(k*T,1),s,f((k+1)*T,1)])+path([s,f((k+.5)*T,1)]);
+  }
+  return d;
+};
+const emerald=()=>{
+  const ring=r=>{const x=.7*r,y=r,c=.24*r;return[[-x+c,-y],[x-c,-y],[x,-y+c],[x,y-c],[x-c,y],[-x+c,y],[-x,y-c],[-x,-y+c]]};
+  const rings=[1,.82,.66,.5].map(ring);
+  return rings.map(r=>path(r)+'Z').join('')+rings[0].map((p,i)=>path([p,rings[3][i]])).join('');
+};
+const cuts=[['Round',brilliant(outline.round)],['Oval',brilliant(outline.oval)],['Emerald',emerald()],['Pear',brilliant(outline.pear)],['Cushion',brilliant(outline.cushion)]];
+document.querySelectorAll('.cuts').forEach(e=>e.innerHTML=cuts.map(([n,d])=>`<div><svg viewBox="-1.05 -1.05 2.1 2.1"><path class="cut" d="${d}"/></svg>${n}</div>`).join(''));
+document.querySelector('.bars').innerHTML=[4,8,12,16,24,32,48,64,96].map(n=>`<span><i style="width:${Math.min(n,28)}px;height:${n}px"></i>${n}</span>`).join('');
+// Side view of the stone: table, crown, girdle and pavilion facets.
+const facets=[['172 44 228 44 214 70 186 70','#FFFFFF'],['172 44 186 70 146 70','#C4D5E4'],['228 44 254 70 214 70','#8FA9BF'],['146 70 186 70 200 138','#EAF2F8'],['186 70 214 70 200 138','#9DB5C8'],['214 70 254 70 200 138','#D3E1EC'],['146 70 166 70 200 138','#7F9AB1'],['234 70 254 70 200 138','#B4C8D8']];
+document.getElementById('side').innerHTML=facets.map(([p,c])=>`<polygon points="${p}" fill="${c}" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>`).join('');
+}</script>
+</body>
+</html>
