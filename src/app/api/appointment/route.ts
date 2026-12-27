@@ -1,40 +1,39 @@
-"use server";
-
 import { getFormatter, getTranslations } from "next-intl/server";
-import { headers } from "next/headers";
 import { getPathname } from "@/i18n/navigation";
+import { type AppointmentResult, appointmentSchema } from "@/lib/appointment/appointment";
+import { sendEmail } from "@/lib/appointment/send-email";
 import { describeDesign, localeSchema } from "@/lib/describe-design";
 import { designSchema, designToParams } from "@/lib/design";
-import { type AppointmentResult, appointmentSchema } from "./appointment";
-import { sendEmail } from "./send-email";
 
 /** Only reaches the address of the Resend account itself, which is enough for a first test. */
 const TEST_SENDER = "Atelier <onboarding@resend.dev>";
 
+const answer = (result: AppointmentResult) =>
+  Response.json(result, { status: result === "failed" ? 500 : 200 });
+
 /**
- * Emails the request to the boutique, in the customer's language. Anyone can call this function,
- * so each argument is checked again.
+ * Emails the request to the boutique, in the customer's language. Anyone can call this address,
+ * so each value is checked again. It has an address of its own so that the host can limit it.
  *
- * shortcut: no limit per visitor, add a rate limit at the host before a shop goes live.
+ * shortcut: the limit per visitor is a firewall rule at the host, see "Deploy" in the README.
  */
-export async function bookAppointment(
-  request: unknown,
-  design: unknown,
-  visitorLocale: unknown,
-): Promise<AppointmentResult> {
+export async function POST(request: Request) {
   try {
-    const { name, email, date } = appointmentSchema.parse(request);
-    const ring = designSchema.parse(design);
-    const locale = localeSchema.parse(visitorLocale);
+    // Only this website may ask, because the link in the email starts with this address.
+    const origin = new URL(request.headers.get("origin") ?? "");
+    if (origin.host !== request.headers.get("host")) throw new Error("Sent by another website.");
+
+    const body = await request.json();
+    const { name, email, date } = appointmentSchema.parse(body.request);
+    const ring = designSchema.parse(body.design);
+    const locale = localeSchema.parse(body.locale);
     const { RESEND_API_KEY: apiKey, BOUTIQUE_EMAIL: to, SENDER_EMAIL: from } = process.env;
-    if (!apiKey || !to) return "demo";
+    if (!apiKey || !to) return answer("demo");
 
     const t = await getTranslations({ locale, namespace: "appointment" });
     const format = await getFormatter({ locale });
     const day = format.dateTime(new Date(date), { dateStyle: "full", timeZone: "UTC" });
     const details = Object.entries(await describeDesign(ring, locale));
-    // Next.js only runs this function when the origin is this website.
-    const origin = (await headers()).get("origin") ?? "";
     const query = Object.fromEntries(designToParams(ring));
     const link = new URL(getPathname({ href: { pathname: "/", query }, locale }), origin);
 
@@ -51,9 +50,9 @@ export async function bookAppointment(
         t("mail.reply", { name }),
       ].join("\n\n"),
     });
-    return "sent";
+    return answer("sent");
   } catch (error) {
     console.error("The appointment request failed.", error);
-    return "failed";
+    return answer("failed");
   }
 }

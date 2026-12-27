@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { POST } from "@/app/api/appointment/route";
 import { appointmentSchema, bookableDays } from "@/lib/appointment/appointment";
 import { sendEmail } from "@/lib/appointment/send-email";
+import { DEFAULT_DESIGN } from "@/lib/design";
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -41,6 +44,25 @@ describe("appointment request", () => {
         expect(accepts({ date: max })).toBe(true);
       }
     }
+  });
+});
+
+describe("booking", () => {
+  const book = (origin: string, design: object = DEFAULT_DESIGN) =>
+    POST(
+      new Request("https://atelier.test/api/appointment", {
+        method: "POST",
+        headers: { host: "atelier.test", origin },
+        body: JSON.stringify({ request: { ...REQUEST, date: bookableDays().min }, design, locale: "en" }),
+      }),
+    );
+
+  it("only answers this website, and checks the design again", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await (await book("https://atelier.test")).json()).toBe("demo");
+    expect((await book("https://other.test")).status).toBe(500);
+    expect((await book("https://atelier.test", { metal: "tin" })).status).toBe(500);
   });
 });
 

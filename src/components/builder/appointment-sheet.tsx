@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { TextField } from "@/components/ui/text-field";
-import { bookAppointment } from "@/lib/appointment/actions";
 import {
   type AppointmentField,
   type AppointmentResult,
@@ -13,6 +12,16 @@ import {
 } from "@/lib/appointment/appointment";
 import { useDesignStore } from "@/store/design-store";
 import { useTexts } from "./use-texts";
+
+async function book(body: object): Promise<AppointmentResult> {
+  try {
+    const response = await fetch("/api/appointment", { method: "POST", body: JSON.stringify(body) });
+    return response.ok ? await response.json() : "failed";
+  } catch {
+    // The visitor is offline.
+    return "failed";
+  }
+}
 
 const focus = (element: HTMLElement | null) => element?.focus();
 
@@ -48,10 +57,7 @@ function AppointmentForm() {
     <Form
       className="grid gap-6 pt-6"
       onFormSubmit={(values) =>
-        startSending(async () => {
-          // The request itself fails when the visitor is offline.
-          setResult(await bookAppointment(values, design, locale).catch(() => "failed" as const));
-        })
+        startSending(async () => setResult(await book({ request: values, design, locale })))
       }
     >
       <p className="text-pretty">

@@ -140,7 +140,7 @@ To connect Shopify or email, copy `.env.example` to `.env.local` and fill in wha
 1. Import the repository in [Vercel](https://vercel.com/new). It finds Next.js by itself.
 2. Add the variables from the table above that you need, under *Settings → Environment Variables*.
 3. Deploy.
-4. Before a real shop goes live, add a rate limit in the Vercel Firewall, so that nobody can flood the appointment form. Use the condition *Server Action Name* equals `src/lib/appointment/actions.ts#bookAppointment`, for example with 5 requests in 10 minutes per IP address.
+4. Before a real shop goes live, add a rate limit in the Vercel Firewall, so that nobody can flood the appointment form. Use the condition *Request Path* equals `/api/appointment`, for example with 5 requests in 10 minutes per IP address.
 
 ## 📏 Speed and accessibility
 
