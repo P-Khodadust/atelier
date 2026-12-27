@@ -5,6 +5,7 @@
   },
   "home": {
     "heading": "Design your engagement ring",
+    "preview": "3D preview of your ring",
     "startingDesign": "{metal}, {style}, {carat} ct {shape}",
     "price": "Price: {price}"
   },

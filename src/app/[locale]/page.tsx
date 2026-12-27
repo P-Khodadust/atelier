@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { RingViewer } from "@/components/viewer/ring-viewer";
 import { routing } from "@/i18n/routing";
 import { DEFAULT_DESIGN } from "@/lib/design";
 import { priceDesign } from "@/lib/pricing";
@@ -17,7 +18,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <main>
-      <h1>{t("home.heading")}</h1>
+      <div className="h-[80svh]">
+        <RingViewer label={t("home.preview")} />
+      </div>
+      <h1 className="font-display text-3xl">{t("home.heading")}</h1>
       <p>
         {t("home.startingDesign", {
           metal: t(`metal.${metal}`),

@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #14232f);
+  --lining: light-dark(#dfe9f2, #1e3342);
+  --ink: light-dark(#17293a, #f1f5f8);
+  --muted: light-dark(#4f6172, #a9b9c6);
+  --gold: light-dark(#80602a, #ddbb7a);
+  --control: light-dark(#6f8192, #71879a);
+  --line: light-dark(#d3dde6, #2f4657);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-lining: var(--lining);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-control: var(--control);
+  --color-line: var(--line);
+  --font-display: var(--font-marcellus);
+  --font-sans: var(--font-hanken);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}

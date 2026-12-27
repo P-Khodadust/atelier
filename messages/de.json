@@ -5,6 +5,7 @@
   },
   "home": {
     "heading": "Gestalten Sie Ihren Verlobungsring",
+    "preview": "3D-Vorschau Ihres Rings",
     "startingDesign": "{metal}, {style}, {carat} ct {shape}",
     "price": "Preis: {price}"
   },
