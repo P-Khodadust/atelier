@@ -5,6 +5,7 @@ import { CURRENCIES } from "@/config/options";
 import { Link } from "@/i18n/navigation";
 import { designToParams } from "@/lib/design";
 import { useDesignStore } from "@/store/design-store";
+import { CartSheet } from "./cart-sheet";
 import { SavedDesigns } from "./saved-designs";
 
 const LANGUAGES = [
@@ -12,15 +13,15 @@ const LANGUAGES = [
   { locale: "de", name: "Deutsch" },
 ] as const;
 
-/** Currency, language and saved designs. The language links carry the design along. */
-export function Preferences() {
+/** Currency, language, saved designs and cart. The language links carry the design along. */
+export function HeaderTools() {
   const t = useTranslations("builder");
   const current = useLocale();
   const { design, currency, setCurrency } = useDesignStore();
   const query = Object.fromEntries(designToParams(design));
 
   return (
-    <div className="flex gap-1 text-sm sm:gap-3">
+    <div className="flex text-sm sm:gap-3">
       <RadioGroup
         aria-label={t("currency")}
         value={currency}
@@ -53,7 +54,10 @@ export function Preferences() {
           </Link>
         ))}
       </nav>
-      <SavedDesigns />
+      <div className="flex">
+        <SavedDesigns />
+        <CartSheet />
+      </div>
     </div>
   );
 }

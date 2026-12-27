@@ -8,8 +8,11 @@ import { type TakePhoto, useDesignStore } from "@/store/design-store";
 /** Small pictures are drawn at this size first, because fine facets need many pixels. */
 const SMALLEST_RENDER = 960;
 
+type Point = [number, number, number];
+type PhotographerProps = { fieldOfView: number; wholeRing: { from: Point; at: Point } };
+
 /** Lets the rest of the page take a square picture of the ring, with this angle of view. */
-export function Photographer({ fieldOfView }: { fieldOfView: number }) {
+export function Photographer({ fieldOfView, wholeRing }: PhotographerProps) {
   const get = useThree((state) => state.get);
 
   useEffect(() => {
@@ -29,6 +32,11 @@ export function Photographer({ fieldOfView }: { fieldOfView: number }) {
       lens.clearViewOffset();
       lens.fov = fieldOfView;
       lens.aspect = 1;
+      // Pictures for lists show the whole ring, even while the camera is close or moving.
+      if (background === "none") {
+        lens.position.set(...wholeRing.from);
+        lens.lookAt(...wholeRing.at);
+      }
       lens.updateProjectionMatrix();
       const sharpness = gl.getPixelRatio();
       const render = Math.max(size, SMALLEST_RENDER);
@@ -46,7 +54,7 @@ export function Photographer({ fieldOfView }: { fieldOfView: number }) {
     };
     useDesignStore.setState({ takePhoto });
     return () => useDesignStore.setState({ takePhoto: undefined });
-  }, [get, fieldOfView]);
+  }, [get, fieldOfView, wholeRing]);
 
   return null;
 }

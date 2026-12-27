@@ -139,7 +139,7 @@ function LitRing({ onReady, ...props }: LitRingProps) {
   return (
     <>
       <Ring studio={studio} {...props} />
-      <Photographer fieldOfView={FIELD_OF_VIEW} />
+      <Photographer fieldOfView={FIELD_OF_VIEW} wholeRing={VIEWS.ring} />
     </>
   );
 }

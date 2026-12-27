@@ -4,10 +4,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { designToParams } from "@/lib/design";
 import { isSameDesign } from "@/lib/saved-designs";
-import { useDesignStore } from "@/store/design-store";
+import { thumbnail, useDesignStore } from "@/store/design-store";
 
 const PHOTO_SIZE = 1600;
-const THUMBNAIL_SIZE = 240;
 
 /** Save, share and download, with one line that says how it went. */
 export function DesignActions() {
@@ -17,8 +16,7 @@ export function DesignActions() {
   const isSaved = saved.some((entry) => isSameDesign(entry.design, design));
 
   const keep = () => {
-    const image = takePhoto?.(THUMBNAIL_SIZE, "none").toDataURL("image/webp", 0.85);
-    setMessage(save(image) ? "saved" : "notSaved");
+    setMessage(save(takePhoto && thumbnail(takePhoto)) ? "saved" : "notSaved");
   };
 
   const share = async () => {

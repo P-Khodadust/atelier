@@ -13,8 +13,13 @@ export function useTexts() {
   const carat = (value: number) => format.number(value, { minimumFractionDigits: 1 });
   return {
     carat,
-    price: (amount: number) =>
-      format.number(amount, { style: "currency", currency, maximumFractionDigits: 0 }),
+    /** In the visitor's currency, unless the amount comes with its own. */
+    price: (amount: number, code: string = currency) =>
+      format.number(amount, {
+        style: "currency",
+        currency: code,
+        trailingZeroDisplay: "stripIfInteger",
+      }),
     stone: (design: Design) =>
       t("summary", {
         shape: tShape(design.shape),

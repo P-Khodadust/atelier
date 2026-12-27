@@ -13,7 +13,10 @@
     "progress": "Schritt {current} von {count}",
     "back": "Zurück",
     "next": "Weiter",
-    "total": "Gesamt"
+    "total": "Gesamt",
+    "addToCart": "In den Warenkorb",
+    "close": "Schließen",
+    "remove": "{design} entfernen"
   },
   "step": {
     "setting": {
@@ -61,9 +64,16 @@
   "saved": {
     "title": "Gespeicherte Designs",
     "count": "Gespeicherte Designs: {count}",
-    "empty": "Sie haben noch kein Design gespeichert. Speichern können Sie es in der Übersicht.",
-    "remove": "{design} entfernen",
-    "close": "Schließen"
+    "empty": "Sie haben noch kein Design gespeichert. Speichern können Sie es in der Übersicht."
+  },
+  "cart": {
+    "title": "Ihr Warenkorb",
+    "count": "Warenkorb: {count}",
+    "empty": "Ihr Warenkorb ist leer. In der Übersicht können Sie Ihren Ring hineinlegen.",
+    "checkout": "Zur Kasse",
+    "demo": "Die Demo endet hier und es wird nichts bestellt. In einem verbundenen Shop öffnet dieser Button die Shopify-Kasse.",
+    "full": "Der Warenkorb ist voll. Entfernen Sie einen Ring, um einen weiteren hinzuzufügen.",
+    "failed": "Der Warenkorb antwortet nicht. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
   },
   "action": {
     "save": "Design speichern",

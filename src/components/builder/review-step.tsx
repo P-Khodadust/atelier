@@ -61,7 +61,7 @@ export function ReviewStep() {
             {lines.map(({ label, value, price }) => (
               <div key={label} className="flex justify-between gap-4">
                 <dt className="sr-only">{label}</dt>
-                <dd className="text-muted">{value}</dd>
+                <dd className="text-muted wrap-anywhere">{value}</dd>
                 <dd className="shrink-0 tabular-nums">{price}</dd>
               </div>
             ))}

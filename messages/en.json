@@ -13,7 +13,10 @@
     "progress": "Step {current} of {count}",
     "back": "Back",
     "next": "Next",
-    "total": "Total"
+    "total": "Total",
+    "addToCart": "Add to cart",
+    "close": "Close",
+    "remove": "Remove {design}"
   },
   "step": {
     "setting": {
@@ -61,9 +64,16 @@
   "saved": {
     "title": "Saved designs",
     "count": "Saved designs: {count}",
-    "empty": "You have not saved a design yet. You can save one in the review step.",
-    "remove": "Remove {design}",
-    "close": "Close"
+    "empty": "You have not saved a design yet. You can save one in the review step."
+  },
+  "cart": {
+    "title": "Your cart",
+    "count": "Cart: {count}",
+    "empty": "Your cart is empty. You can add your ring in the review step.",
+    "checkout": "Check out",
+    "demo": "The demo ends here and nothing is ordered. In a connected shop, this button opens the Shopify checkout.",
+    "full": "The cart is full. Remove a ring to add another one.",
+    "failed": "The cart did not answer. Check your connection and try again."
   },
   "action": {
     "save": "Save design",

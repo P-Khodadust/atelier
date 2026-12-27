@@ -14,6 +14,10 @@ export type Step = (typeof STEPS)[number];
 /** Pictures the ring as it stands on the page, as a square of this many pixels. */
 export type TakePhoto = (size: number, background: "stage" | "none") => HTMLCanvasElement;
 
+/** Small enough to keep many of them in the browser. */
+export const thumbnail = (takePhoto: TakePhoto) =>
+  takePhoto(240, "none").toDataURL("image/webp", 0.85);
+
 type DesignStore = {
   design: Design;
   currency: Currency;
@@ -26,6 +30,8 @@ type DesignStore = {
   update: (change: Partial<Design>) => void;
   setCurrency: (currency: Currency) => void;
   goTo: (step: Step) => void;
+  /** Shows a design from the saved ones or the cart. */
+  open: (design: Design) => void;
   loadSaved: () => void;
   /** Returns false when the browser does not allow saving. */
   save: (image?: string) => boolean;
@@ -55,6 +61,10 @@ export const useDesignStore = create<DesignStore>()((set, get) => {
         step,
         direction: Math.sign(STEPS.indexOf(step) - STEPS.indexOf(state.step)),
       })),
+    open: (design) => {
+      get().update(design);
+      get().goTo("review");
+    },
     loadSaved: () => set({ saved: readSavedDesigns() }),
     save: (image) => {
       const { design } = get();

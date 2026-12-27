@@ -8,10 +8,15 @@ import { Button } from "./button";
 export const Sheet = Dialog.Root;
 export const SheetTrigger = Dialog.Trigger;
 
-type SheetContentProps = { title: string; closeLabel: string; children: ReactNode };
+type SheetContentProps = {
+  title: string;
+  closeLabel: string;
+  children: ReactNode;
+  footer?: ReactNode;
+};
 
 /** A panel that slides over the page from the right. */
-export function SheetContent({ title, closeLabel, children }: SheetContentProps) {
+export function SheetContent({ title, closeLabel, children, footer }: SheetContentProps) {
   return (
     <Dialog.Portal>
       <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/35 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
@@ -23,6 +28,11 @@ export function SheetContent({ title, closeLabel, children }: SheetContentProps)
           </Dialog.Close>
         </div>
         <div className="grow overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
+        {footer && (
+          <div className="grid gap-4 border-t border-line px-6 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            {footer}
+          </div>
+        )}
       </Dialog.Popup>
     </Dialog.Portal>
   );
