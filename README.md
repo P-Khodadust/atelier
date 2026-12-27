@@ -12,7 +12,7 @@
 ![Shopify Storefront API](https://img.shields.io/badge/Shopify-Storefront_API-5a8e3a?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
 
-[What it does](#-what-it-does) · [How it works](#-how-it-works) · [Plug it into your Shopify store](#-how-to-plug-this-into-your-shopify-store) · [Run it locally](#-run-it-locally) · [Deploy](#-deploy)
+**[Live demo](https://atelier-ring.vercel.app)** · [What it does](#-what-it-does) · [How it works](#-how-it-works) · [Plug it into your Shopify store](#-how-to-plug-this-into-your-shopify-store) · [Run it locally](#-run-it-locally) · [Deploy](#-deploy)
 
 </div>
 
@@ -140,19 +140,19 @@ To connect Shopify or email, copy `.env.example` to `.env.local` and fill in wha
 1. Import the repository in [Vercel](https://vercel.com/new). It finds Next.js by itself.
 2. Add the variables from the table above that you need, under *Settings → Environment Variables*.
 3. Deploy.
-4. Before a real shop goes live, add a rate limit for `POST` requests in the Vercel Firewall, so that nobody can flood the appointment form.
+4. Before a real shop goes live, add a rate limit in the Vercel Firewall, so that nobody can flood the appointment form. Use the condition *Server Action Name* equals `src/lib/appointment/actions.ts#bookAppointment`, for example with 5 requests in 10 minutes per IP address.
 
 ## 📏 Speed and accessibility
 
-Lighthouse 13.9, phone test, production build on a laptop:
+Lighthouse 13.9, phone test of the [live demo](https://atelier-ring.vercel.app):
 
 | | With a graphics card | Without one |
 |---|---|---|
-| Performance | 85 to 90 | 98 to 99 |
+| Performance | 89 to 93 | 99 |
 | Accessibility | 100 | 100 |
 | Best practices | 100 | 100 |
 | SEO | 100 | 100 |
-| Largest content visible | 0.9 s | 0.9 s |
+| Largest content visible | 1.1 s | 1.6 s |
 
 With a graphics card, the test loads the full 3D ring. That score moves with the computer: a hot or busy one gets less. Without a graphics card, the page shows the drawing.
 
