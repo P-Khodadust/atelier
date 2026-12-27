@@ -55,8 +55,27 @@
   },
   "review": {
     "change": "Change",
-    "noEngraving": "None",
+    "noEngraving": "No engraving",
     "included": "Included"
+  },
+  "saved": {
+    "title": "Saved designs",
+    "count": "Saved designs: {count}",
+    "empty": "You have not saved a design yet. You can save one in the review step.",
+    "remove": "Remove {design}",
+    "close": "Close"
+  },
+  "action": {
+    "save": "Save design",
+    "saved": "Saved",
+    "share": "Share",
+    "download": "Download image"
+  },
+  "message": {
+    "saved": "Design saved in this browser. The bookmark at the top opens it again.",
+    "notSaved": "This browser does not allow saving. Share the link instead to keep your design.",
+    "copied": "Link copied.",
+    "notCopied": "The link could not be copied. Copy it from the address bar instead."
   },
   "originNote": {
     "natural": "Natural diamonds formed deep in the earth, most of them more than a billion years ago.",

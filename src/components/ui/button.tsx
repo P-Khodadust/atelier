@@ -9,6 +9,7 @@ const buttonVariants = cva(
       variant: {
         solid: "cut-button min-h-12 bg-ink px-6 text-paper hover:bg-ink/88",
         quiet: "text-ink underline decoration-control underline-offset-4 hover:decoration-ink",
+        tile: "cut-tile flex-col border border-control px-1 py-3 text-center text-[13px] leading-tight whitespace-normal hover:border-ink @[29rem]:text-sm",
         icon: "size-11 rounded-full text-ink hover:bg-paper/70",
       },
     },

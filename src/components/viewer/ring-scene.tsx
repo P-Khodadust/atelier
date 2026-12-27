@@ -28,6 +28,7 @@ import type { Design } from "@/lib/design";
 import { useDesignStore } from "@/store/design-store";
 import { outerRadius } from "./geometry/setting";
 import { GroundShadow } from "./ground-shadow";
+import { Photographer } from "./photographer";
 import { Ring } from "./ring";
 
 export type View = "ring" | "diamond" | "engraving";
@@ -135,7 +136,12 @@ function LitRing({ onReady, ...props }: LitRingProps) {
     // By the second frame, the first one is on screen.
     if (++frames.current === 2) onReady();
   });
-  return <Ring studio={studio} {...props} />;
+  return (
+    <>
+      <Ring studio={studio} {...props} />
+      <Photographer fieldOfView={FIELD_OF_VIEW} />
+    </>
+  );
 }
 
 /** Slower devices get fewer pixels, down to this many per CSS pixel. */

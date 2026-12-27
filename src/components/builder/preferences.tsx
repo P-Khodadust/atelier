@@ -5,13 +5,14 @@ import { CURRENCIES } from "@/config/options";
 import { Link } from "@/i18n/navigation";
 import { designToParams } from "@/lib/design";
 import { useDesignStore } from "@/store/design-store";
+import { SavedDesigns } from "./saved-designs";
 
 const LANGUAGES = [
   { locale: "en", name: "English" },
   { locale: "de", name: "Deutsch" },
 ] as const;
 
-/** Language and currency. The language links carry the design along. */
+/** Currency, language and saved designs. The language links carry the design along. */
 export function Preferences() {
   const t = useTranslations("builder");
   const current = useLocale();
@@ -19,7 +20,7 @@ export function Preferences() {
   const query = Object.fromEntries(designToParams(design));
 
   return (
-    <div className="flex gap-3 text-sm">
+    <div className="flex gap-1 text-sm sm:gap-3">
       <RadioGroup
         aria-label={t("currency")}
         value={currency}
@@ -42,12 +43,17 @@ export function Preferences() {
             scroll={false}
             aria-label={name}
             aria-current={locale === current ? "true" : undefined}
-            className={cn("plain-option", locale === current && "plain-option-selected")}
+            className={cn(
+              "plain-option",
+              // Phones only have room for the other language.
+              locale === current && "plain-option-selected max-sm:hidden",
+            )}
           >
             {locale.toUpperCase()}
           </Link>
         ))}
       </nav>
+      <SavedDesigns />
     </div>
   );
 }

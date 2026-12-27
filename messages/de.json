@@ -55,8 +55,27 @@
   },
   "review": {
     "change": "Ändern",
-    "noEngraving": "Keine",
+    "noEngraving": "Keine Gravur",
     "included": "Inklusive"
+  },
+  "saved": {
+    "title": "Gespeicherte Designs",
+    "count": "Gespeicherte Designs: {count}",
+    "empty": "Sie haben noch kein Design gespeichert. Speichern können Sie es in der Übersicht.",
+    "remove": "{design} entfernen",
+    "close": "Schließen"
+  },
+  "action": {
+    "save": "Design speichern",
+    "saved": "Gespeichert",
+    "share": "Teilen",
+    "download": "Bild herunterladen"
+  },
+  "message": {
+    "saved": "Design in diesem Browser gespeichert. Über das Lesezeichen oben öffnen Sie es wieder.",
+    "notSaved": "Dieser Browser erlaubt kein Speichern. Teilen Sie stattdessen den Link, um Ihr Design zu behalten.",
+    "copied": "Link kopiert.",
+    "notCopied": "Der Link ließ sich nicht kopieren. Kopieren Sie ihn stattdessen aus der Adresszeile."
   },
   "originNote": {
     "natural": "Natürliche Diamanten sind tief in der Erde entstanden, die meisten vor mehr als einer Milliarde Jahren.",

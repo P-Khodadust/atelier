@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { usRingSize } from "@/lib/design";
 import { priceDesign } from "@/lib/pricing";
 import { type Step, useDesignStore } from "@/store/design-store";
+import { DesignActions } from "./design-actions";
 import { useTexts } from "./use-texts";
 
 type Line = { label: string; value: string; price: string };
@@ -46,7 +47,7 @@ export function ReviewStep() {
   ];
 
   return (
-    <div className="grid">
+    <div>
       {sections.map(([step, lines]) => (
         <section key={step} className="border-t border-line py-3">
           <div className="flex items-center justify-between">
@@ -67,6 +68,9 @@ export function ReviewStep() {
           </dl>
         </section>
       ))}
+      <div className="border-t border-line pt-6">
+        <DesignActions />
+      </div>
     </div>
   );
 }

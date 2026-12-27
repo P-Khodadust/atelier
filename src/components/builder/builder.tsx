@@ -17,6 +17,7 @@ import { Preferences } from "./preferences";
 import { ReviewStep } from "./review-step";
 import { SettingStep } from "./setting-step";
 import { StepNav } from "./step-nav";
+import { useDesignLink } from "./use-design-link";
 import { useTexts } from "./use-texts";
 
 const loadFeatures = () => import("./motion-features").then((features) => features.default);
@@ -82,6 +83,7 @@ function Footer() {
 export function Builder({ drawings }: { drawings: Drawings }) {
   const { step, direction } = useDesignStore();
   const reducedMotion = useReducedMotion();
+  useDesignLink();
   const steps = {
     setting: <SettingStep drawings={drawings.styles} />,
     diamond: <DiamondStep drawings={drawings.shapes} />,
