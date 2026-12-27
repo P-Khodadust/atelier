@@ -25,6 +25,8 @@ import {
   outerRadius,
   paveLayout,
   seatHeight,
+  SIDE_STONE_SCALE,
+  sideStoneAngle,
 } from "./geometry/setting";
 import { metalMaterial } from "./metal-material";
 import { createSurroundings, type Surroundings } from "./surroundings";
@@ -39,7 +41,6 @@ const METAL_COLORS: Record<Metal, string> = {
 /** How quickly the ring follows a change: higher is faster. */
 const EASE = 6;
 const INSTANT = 1000;
-const SIDE_STONE_SCALE = 0.62;
 
 type PartProps = { surroundings: Surroundings; metal: ShaderMaterial };
 
@@ -126,6 +127,11 @@ export function Ring({ design, studio, reducedMotion }: RingProps) {
   const cut = GEM_CUTS[shape];
   const coloured = useRef(false);
 
+  // A new kind of stone grows into its place.
+  useLayoutEffect(() => {
+    if (coloured.current && !reducedMotion) centre.current?.scale.multiplyScalar(0.7);
+  }, [shape, style, reducedMotion]);
+
   useFrame((_, delta) => {
     if (!ring.current || !centre.current) return;
     const { toRing, fromRing, metal: tint, stage, stones, stoneSize } = surroundings;
@@ -146,8 +152,7 @@ export function Ring({ design, studio, reducedMotion }: RingProps) {
 
     // Side stones slide along the band so that they always sit right next to the centre stone.
     const sideScale = scale * SIDE_STONE_SCALE;
-    const reach = cut.halfWidth * (scale + sideScale) * 0.9;
-    const angle = Math.asin(Math.min(0.9, reach / (radius + seatHeight(cut) * sideScale)));
+    const angle = sideStoneAngle(cut, radius, scale);
     for (const [side, sign, stone] of [
       [left.current, -1, stones.value[1]],
       [right.current, 1, stones.value[2]],

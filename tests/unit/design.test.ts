@@ -61,6 +61,10 @@ describe("cleanEngraving", () => {
   it("shortens long text without splitting a character", () => {
     expect(cleanEngraving("ä".repeat(30))).toBe("ä".repeat(20));
   });
+
+  it("engraves the heart that phone keyboards type", () => {
+    expect(cleanEngraving("A ❤️ B")).toBe("A ♥ B");
+  });
 });
 
 describe("usRingSize", () => {

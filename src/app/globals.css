@@ -23,7 +23,59 @@
   --font-sans: var(--font-hanken);
 }
 
+html {
+  /* Steps differ in height, and the page must not shift sideways when the scrollbar goes. */
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+@theme {
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease-settle);
+}
+
+/* Cut corners, like an emerald-cut diamond. Browsers without corner-shape round them instead. */
+@utility cut-tile {
+  border-radius: 8px;
+  corner-shape: bevel;
+}
+@utility cut-button {
+  border-radius: 10px;
+  corner-shape: bevel;
+}
+@utility plain-option {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted);
+  text-underline-offset: 6px;
+  &:hover {
+    color: var(--ink);
+  }
+}
+@utility plain-option-selected {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline 2px var(--gold);
+}
+
+/* Room for the ring and the options side by side, which includes a phone held sideways. */
+@custom-variant wide {
+  @media (width >= 64rem) or ((width >= 40rem) and (orientation: landscape)) {
+    @slot;
+  }
 }

@@ -5,8 +5,8 @@ const vertexShader = /* glsl */ `
   uniform mat4 toRing;
   uniform vec4 band;
 
-  varying vec3 vPoint;
-  varying vec3 vFacing;
+  centroid varying vec3 vPoint;
+  centroid varying vec3 vFacing;
   varying vec3 vEye;
   varying float vShade;
   varying float vInFloor;
@@ -41,8 +41,8 @@ const fragmentShader = /* glsl */ `
   uniform vec4 stones[3];
   uniform vec3 stoneSize;
 
-  varying vec3 vPoint;
-  varying vec3 vFacing;
+  centroid varying vec3 vPoint;
+  centroid varying vec3 vFacing;
   varying vec3 vEye;
   varying float vShade;
   varying float vInFloor;
@@ -78,10 +78,11 @@ const fragmentShader = /* glsl */ `
     float blur = clamp(log2(1.0 + 80.0 * turning), 0.5, 5.0);
     // The rounded inner rim mirrors the whole ring in a hair's width, which would only flicker.
     float inward = length(vPoint.xy) < band.x + 0.6 ? -dot(normal.xy, normalize(vPoint.xy)) : 0.0;
-    float rim = smoothstep(0.05, 0.3, inward) * (1.0 - smoothstep(0.6, 0.95, inward));
+    float rim = smoothstep(0.05, 0.3, inward) * (1.0 - smoothstep(0.95, 0.995, inward));
     vec3 average = metal * vShade * lightFrom(point, reflect(ray, normal), 5.0);
+    float calm = max(rim, smoothstep(0.05, 0.22, turning));
 
-    for (int bounce = 0; bounce < 3; bounce++) {
+    for (int bounce = 0; bounce < 3 && calm < 1.0; bounce++) {
       tint *= metal + (1.0 - metal) * pow(1.0 - clamp(dot(-ray, normal), 0.0, 1.0), 5.0);
       ray = reflect(ray, normal);
       vec3 wall;
@@ -92,15 +93,17 @@ const fragmentShader = /* glsl */ `
       blur += 0.5;
     }
 
-    vec3 light;
-    if (stoneHit(point, ray, normal)) {
+    vec3 light = vec3(0.0);
+    if (calm == 1.0) {
+      // Only the average is seen here.
+    } else if (stoneHit(point, ray, normal)) {
       vec3 through = normalize(vec3(ray.x, abs(ray.y) + 0.4, ray.z));
       light = 0.2 * lightFrom(point, reflect(ray, normal), blur) + 0.5 * lightFrom(point, through, 3.0);
     } else {
       light = lightFrom(point, ray, blur);
     }
 
-    gl_FragColor = vec4(mix(tint * light, average, max(rim, smoothstep(0.05, 0.22, turning))), 1.0);
+    gl_FragColor = vec4(mix(tint * light, average, calm), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
 

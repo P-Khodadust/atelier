@@ -11,9 +11,12 @@ import {
 
 const NOT_ENGRAVABLE = /[^\p{L}\p{M}\p{N} .,&+'’♥∞-]/gu;
 
+/** Phone keyboards type the heart as an emoji. */
+const HEART_EMOJI = /❤\uFE0F?/g;
+
 /** Drops characters the engraver cannot cut and shortens the text to fit the band. */
 export function cleanEngraving(text: string): string {
-  const allowed = text.normalize("NFC").replace(NOT_ENGRAVABLE, "");
+  const allowed = text.normalize("NFC").replace(HEART_EMOJI, "♥").replace(NOT_ENGRAVABLE, "");
   return [...allowed].slice(0, ENGRAVING_MAX_LENGTH).join("");
 }
 

@@ -3,11 +3,64 @@
     "title": "Atelier: design your engagement ring",
     "description": "Choose the metal, setting and diamond, and see your ring and its price change as you go."
   },
-  "home": {
-    "heading": "Design your engagement ring",
-    "preview": "3D preview of your ring",
-    "startingDesign": "{metal}, {style}, {carat} ct {shape}",
-    "price": "Price: {price}"
+  "builder": {
+    "preview": "3D preview of your ring: {metal}, {style}, {stone}",
+    "stopTurning": "Stop turning the ring",
+    "startTurning": "Turn the ring",
+    "language": "Language",
+    "currency": "Currency",
+    "steps": "Steps",
+    "progress": "Step {current} of {count}",
+    "back": "Back",
+    "next": "Next",
+    "total": "Total"
+  },
+  "step": {
+    "setting": {
+      "name": "Setting",
+      "title": "Design your engagement ring"
+    },
+    "diamond": {
+      "name": "Diamond",
+      "title": "Choose your diamond"
+    },
+    "fit": {
+      "name": "Size and engraving",
+      "title": "Choose size and engraving"
+    },
+    "review": {
+      "name": "Review",
+      "title": "Review your ring"
+    }
+  },
+  "option": {
+    "metal": "Metal",
+    "style": "Style",
+    "shape": "Shape",
+    "carat": "Carat",
+    "origin": "Origin",
+    "size": "Ring size",
+    "engraving": "Engraving"
+  },
+  "diamond": {
+    "carat": "{carat} ct",
+    "caratSpoken": "{carat} carats",
+    "summary": "{shape}, {carat} ct, {origin}"
+  },
+  "fit": {
+    "size": "EU {eu}, US {us}",
+    "sizeNote": "An EU {eu} ring measures {diameter} mm across the inside.",
+    "engravingCount": "{count} of {max}",
+    "engravingNote": "Optional. Letters, numbers, spaces and ♥ ∞ & + , . ’ - can be engraved."
+  },
+  "review": {
+    "change": "Change",
+    "noEngraving": "None",
+    "included": "Included"
+  },
+  "originNote": {
+    "natural": "Natural diamonds formed deep in the earth, most of them more than a billion years ago.",
+    "lab-grown": "A lab-grown diamond has the same crystal structure as a natural one."
   },
   "metal": {
     "yellow-gold": "Yellow gold",

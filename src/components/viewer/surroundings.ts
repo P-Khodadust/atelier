@@ -50,7 +50,9 @@ export const surroundingsShader = /* glsl */ `
       vec2 ground = (point - ray * (point.y + band.y) / ray.y).xz;
       // The floor is lit from one side and gets darker further out, like a sweep of paper.
       vec2 fromLamp = (fromRing * vec3(ground.x, 0.0, ground.y)).xz - vec2(-22.0, -4.0);
-      float lamp = mix(1.1, 0.2, smoothstep(5.0, 62.0, length(fromLamp)));
+      // A blurred reflection mixes the dark far end with the bright studio behind it.
+      float farEnd = mix(0.2, 0.8, smoothstep(2.0, 5.0, blur));
+      float lamp = mix(1.1, farEnd, smoothstep(5.0, 62.0, length(fromLamp)));
       // Mostly neutral, or a blue page would turn yellow gold green. On a dark page a pale card
       // still lights the metal, as a photographer would do it.
       vec3 paper = mix(vec3(max(luminance(stage), 0.4)), stage, 0.4);

@@ -3,11 +3,64 @@
     "title": "Atelier: Gestalten Sie Ihren Verlobungsring",
     "description": "Wählen Sie Metall, Fassung und Diamant und sehen Sie sofort, wie sich Ring und Preis verändern."
   },
-  "home": {
-    "heading": "Gestalten Sie Ihren Verlobungsring",
-    "preview": "3D-Vorschau Ihres Rings",
-    "startingDesign": "{metal}, {style}, {carat} ct {shape}",
-    "price": "Preis: {price}"
+  "builder": {
+    "preview": "3D-Vorschau Ihres Rings: {metal}, {style}, {stone}",
+    "stopTurning": "Ring anhalten",
+    "startTurning": "Ring drehen",
+    "language": "Sprache",
+    "currency": "Währung",
+    "steps": "Schritte",
+    "progress": "Schritt {current} von {count}",
+    "back": "Zurück",
+    "next": "Weiter",
+    "total": "Gesamt"
+  },
+  "step": {
+    "setting": {
+      "name": "Fassung",
+      "title": "Gestalten Sie Ihren Verlobungsring"
+    },
+    "diamond": {
+      "name": "Diamant",
+      "title": "Wählen Sie Ihren Diamanten"
+    },
+    "fit": {
+      "name": "Größe und Gravur",
+      "title": "Wählen Sie Größe und Gravur"
+    },
+    "review": {
+      "name": "Übersicht",
+      "title": "Ihr Ring im Überblick"
+    }
+  },
+  "option": {
+    "metal": "Metall",
+    "style": "Stil",
+    "shape": "Form",
+    "carat": "Karat",
+    "origin": "Herkunft",
+    "size": "Ringgröße",
+    "engraving": "Gravur"
+  },
+  "diamond": {
+    "carat": "{carat} ct",
+    "caratSpoken": "{carat} Karat",
+    "summary": "{shape}, {carat} ct, {origin}"
+  },
+  "fit": {
+    "size": "EU {eu}, US {us}",
+    "sizeNote": "Ein Ring in EU-Größe {eu} misst innen {diameter} mm im Durchmesser.",
+    "engravingCount": "{count} von {max}",
+    "engravingNote": "Optional. Möglich sind Buchstaben, Zahlen, Leerzeichen und ♥ ∞ & + , . ’ -"
+  },
+  "review": {
+    "change": "Ändern",
+    "noEngraving": "Keine",
+    "included": "Inklusive"
+  },
+  "originNote": {
+    "natural": "Natürliche Diamanten sind tief in der Erde entstanden, die meisten vor mehr als einer Milliarde Jahren.",
+    "lab-grown": "Ein im Labor gezüchteter Diamant hat dieselbe Kristallstruktur wie ein natürlicher."
   },
   "metal": {
     "yellow-gold": "Gelbgold",
@@ -23,7 +76,7 @@
   "shape": {
     "round": "Rund",
     "oval": "Oval",
-    "emerald": "Smaragdschliff",
+    "emerald": "Emerald",
     "pear": "Tropfen",
     "cushion": "Kissen"
   },

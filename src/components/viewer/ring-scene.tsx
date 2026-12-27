@@ -2,6 +2,8 @@
 
 import { CameraControls } from "@react-three/drei";
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Pause, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   type Dispatch,
   type ReactNode,
@@ -20,6 +22,8 @@ import {
   RepeatWrapping,
 } from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { useTexts } from "@/components/builder/use-texts";
+import { Button } from "@/components/ui/button";
 import type { Design } from "@/lib/design";
 import { useDesignStore } from "@/store/design-store";
 import { outerRadius } from "./geometry/setting";
@@ -35,23 +39,43 @@ const VIEWS: Record<View, { from: [number, number, number]; at: [number, number,
   engraving: { from: [0, 20, 25], at: [0, -6.5, 0] },
 };
 const SECONDS_PER_TURN = 40;
+/** The ring appears turning this fast, in radians per second, so that the light sweeps across it. */
+const OPENING_SPEED = 3;
+const OPENING_SLOWDOWN = 2.4;
 const FIELD_OF_VIEW = 26;
+/** The page header covers this many pixels at the top, so the ring is centred in the rest. */
+const HEADER_HEIGHT = 56;
 /** Narrower screens than this see a wider angle, so that the whole ring still fits. */
 const FULL_RING_ASPECT = 0.95;
 
-type TurntableProps = { motion: "turn" | "hold" | "face-camera"; children: ReactNode };
+type TurntableProps = {
+  motion: "turn" | "hold" | "face-camera";
+  reducedMotion: boolean;
+  children: ReactNode;
+};
 
-function Turntable({ motion, children }: TurntableProps) {
+function Turntable({ motion, reducedMotion, children }: TurntableProps) {
   const group = useRef<Group>(null);
-  useFrame((_, delta) => {
-    if (!group.current || motion === "hold") return;
+  const opening = useRef(reducedMotion ? 0 : OPENING_SPEED);
+  useFrame((_, elapsed) => {
+    if (!group.current) return;
+    // The first frames take long while the graphics card gets ready.
+    const delta = Math.min(elapsed, 0.05);
+    group.current.rotation.y += opening.current * delta;
+    opening.current = MathUtils.damp(opening.current, 0, OPENING_SLOWDOWN, delta);
+    if (motion === "hold") return;
     if (motion === "turn") group.current.rotation.y += (delta / SECONDS_PER_TURN) * Math.PI * 2;
     else {
       const home = Math.round(group.current.rotation.y / (Math.PI * 2)) * Math.PI * 2;
       group.current.rotation.y = MathUtils.damp(group.current.rotation.y, home, 4, delta);
     }
   });
-  return <group ref={group}>{children}</group>;
+  // The opening turn ends with the ring facing the front.
+  return (
+    <group ref={group} rotation-y={reducedMotion ? 0 : -OPENING_SPEED / OPENING_SLOWDOWN}>
+      {children}
+    </group>
+  );
 }
 
 function Camera({ view, reducedMotion }: { view: View; reducedMotion: boolean }) {
@@ -64,14 +88,18 @@ function Camera({ view, reducedMotion }: { view: View; reducedMotion: boolean })
     started.current = true;
   }, [view, reducedMotion]);
 
-  useFrame(({ camera, size }) => {
+  useFrame(({ camera, size: { width, height } }, delta) => {
     if (!(camera instanceof PerspectiveCamera)) return;
-    const widen = Math.max(1, FULL_RING_ASPECT / (size.width / size.height));
+    let widen = 1;
+    if (view === "ring") {
+      const open = Math.max(1, height - HEADER_HEIGHT);
+      widen = Math.max(1, FULL_RING_ASPECT / (width / open)) * (height / open);
+    }
     const half = Math.atan(Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * widen);
     const fov = MathUtils.radToDeg(half * 2);
-    if (camera.fov === fov) return;
-    camera.fov = fov;
-    camera.updateProjectionMatrix();
+    const ease = reducedMotion || !camera.view ? 1000 : 6;
+    camera.fov = MathUtils.damp(camera.fov, fov, ease, delta);
+    camera.setViewOffset(width, height, 0, -HEADER_HEIGHT / 2, width, height);
   });
 
   return (
@@ -86,11 +114,13 @@ function Camera({ view, reducedMotion }: { view: View; reducedMotion: boolean })
   );
 }
 
+type LitRingProps = { design: Design; reducedMotion: boolean; onReady: () => void };
+
 /**
  * Waits for the photographed studio, because polished metal is nothing without its reflections.
  * The photo is "Brown Photostudio 02" from Poly Haven (CC0), scaled down to 512 × 256.
  */
-function LitRing(props: { design: Design; reducedMotion: boolean }) {
+function LitRing({ onReady, ...props }: LitRingProps) {
   const photo = useLoader(HDRLoader, "/studio.hdr");
   const studio = useMemo(() => {
     const texture = photo.clone();
@@ -100,6 +130,11 @@ function LitRing(props: { design: Design; reducedMotion: boolean }) {
     texture.needsUpdate = true;
     return texture;
   }, [photo]);
+  const frames = useRef(0);
+  useFrame(() => {
+    // By the second frame, the first one is on screen.
+    if (++frames.current === 2) onReady();
+  });
   return <Ring studio={studio} {...props} />;
 }
 
@@ -131,9 +166,10 @@ function KeepSmooth({ onChange }: { onChange: Dispatch<SetStateAction<number>> }
   return null;
 }
 
-export default function RingScene({ view }: { view: View }) {
+export default function RingScene({ view, onReady }: { view: View; onReady: () => void }) {
+  const t = useTranslations();
+  const texts = useTexts();
   const design = useDesignStore((state) => state.design);
-  const [touched, setTouched] = useState(false);
   const [sharpness, setSharpness] = useState(1);
   const highestDpr = Math.min(window.devicePixelRatio, 2);
   const dpr = MathUtils.lerp(Math.min(LOWEST_DPR, highestDpr), highestDpr, sharpness);
@@ -141,20 +177,42 @@ export default function RingScene({ view }: { view: View }) {
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     [],
   );
+  const [turning, setTurning] = useState(!reducedMotion);
 
   return (
-    <Canvas
-      camera={{ fov: FIELD_OF_VIEW, near: 1, far: 400 }}
-      dpr={dpr}
-      gl={{ toneMapping: ACESFilmicToneMapping }}
-      onPointerDown={() => setTouched(true)}
-    >
-      <KeepSmooth onChange={setSharpness} />
-      <Turntable motion={view !== "ring" ? "face-camera" : touched || reducedMotion ? "hold" : "turn"}>
-        <LitRing design={design} reducedMotion={reducedMotion} />
-        <GroundShadow radius={outerRadius(design.size, design.style)} />
-      </Turntable>
-      <Camera view={view} reducedMotion={reducedMotion} />
-    </Canvas>
+    <>
+      <Canvas
+        role="img"
+        aria-label={t("builder.preview", {
+          metal: t(`metal.${design.metal}`),
+          style: t(`style.${design.style}`),
+          stone: texts.stone(design),
+        })}
+        camera={{ fov: FIELD_OF_VIEW, near: 1, far: 400 }}
+        dpr={dpr}
+        gl={{ toneMapping: ACESFilmicToneMapping }}
+        onPointerDown={() => setTurning(false)}
+      >
+        <KeepSmooth onChange={setSharpness} />
+        <Turntable
+          motion={view !== "ring" ? "face-camera" : turning ? "turn" : "hold"}
+          reducedMotion={reducedMotion}
+        >
+          <LitRing design={design} reducedMotion={reducedMotion} onReady={onReady} />
+          <GroundShadow radius={outerRadius(design.size, design.style)} />
+        </Turntable>
+        <Camera view={view} reducedMotion={reducedMotion} />
+      </Canvas>
+      {view === "ring" && (
+        <Button
+          variant="icon"
+          className="absolute right-4 bottom-4"
+          aria-label={t(turning ? "builder.stopTurning" : "builder.startTurning")}
+          onClick={() => setTurning(!turning)}
+        >
+          {turning ? <Pause aria-hidden /> : <Play aria-hidden />}
+        </Button>
+      )}
+    </>
   );
 }

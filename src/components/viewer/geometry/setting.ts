@@ -159,6 +159,15 @@ export const clawLines = (cut: GemCut): Vector3[] =>
     ];
   });
 
+export const SIDE_STONE_SCALE = 0.62;
+
+/** Angle from the top of the band at which a side stone sits right next to the centre stone. */
+export function sideStoneAngle(cut: GemCut, radius: number, scale: number): number {
+  const sideScale = scale * SIDE_STONE_SCALE;
+  const reach = cut.halfWidth * (scale + sideScale) * 0.9;
+  return Math.asin(Math.min(0.9, reach / (radius + seatHeight(cut) * sideScale)));
+}
+
 /** Claws and gallery rail for a 1 ct stone. The origin is on the outside of the band. */
 export function headGeometry(cut: GemCut): BufferGeometry {
   const girdleY = seatHeight(cut);
